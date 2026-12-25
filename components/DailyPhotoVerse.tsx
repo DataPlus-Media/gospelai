@@ -110,7 +110,7 @@ export default function DailyPhotoVerse() {
       <Pressable onPress={() => setCredits(false)} accessibilityLabel="Close photograph credits" style={{ flex: 1, backgroundColor: 'rgba(6,24,25,0.5)', justifyContent: 'center', padding: 22 }}>
         <View accessibilityViewIsModal style={{ backgroundColor: colors.surface, padding: 24, borderRadius: 26, width: '100%', maxWidth: 580, alignSelf: 'center', gap: 16 }}>
           <Text style={{ color: colors.text, fontSize: 27, fontFamily: scriptureFontFamily }}>{photo.name}</Text>
-          <Text style={{ color: colors.muted, lineHeight: 23 }}>Photograph by {photo.credit}. Resized and cropped for this card. Photographs illustrate the setting or theme of the verse.</Text>
+          <Text style={{ color: colors.muted, lineHeight: 23 }}>Photograph by {photo.credit}. </Text>
           <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(photo.url); }}><Text style={{ color: colors.accent, paddingVertical: 10 }}>Original photograph ↗</Text></Pressable>
           <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(photo.licenceUrl); }}><Text style={{ color: colors.accent, paddingVertical: 10 }}>{photo.licence} ↗</Text></Pressable>
           <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL('https://www.openbible.info/geo/'); }}><Text style={{ color: colors.accent, paddingVertical: 10 }}>Location data · OpenBible.info ↗</Text></Pressable>
