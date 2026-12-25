@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 import { getChats, renameChat } from '@/utils/Database';
 import { useTheme } from '@/utils/theme';
 import type { Chat } from '@/utils/Interfaces';
@@ -12,7 +13,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActionSheetIOS,
   Alert,
-  Image,
   Keyboard,
   Modal,
   Platform,
@@ -208,7 +208,7 @@ export default function CustomDrawerContent(props: any) {
           style={({ pressed }) => [styles.brandLine, pressed && styles.pressed]}
         >
           <View style={styles.logoFrame}>
-            <Image source={require('@/assets/images/logo-white.png')} style={styles.brandLogo} />
+            <BrandLogo  style={styles.brandLogo} />
           </View>
           <View style={styles.brandCopy}>
             <Text style={styles.brandName}>GospelAI</Text>

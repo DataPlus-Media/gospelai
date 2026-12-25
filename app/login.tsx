@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 import { themedStyles, useTheme } from '@/utils/theme';
 // login.tsx
 
@@ -14,7 +15,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -529,7 +529,7 @@ const Page = () => {
       >
         <View style={styles.content}>
           <View style={styles.brand}>
-            <Image source={require('../assets/images/logo-white.png')} style={styles.logo} />
+            <BrandLogo  style={styles.logo} />
             <Text style={styles.eyebrow}>GOSPELAI · SCRIPTURE & STUDY</Text>
           </View>
 

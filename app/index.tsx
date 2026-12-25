@@ -1,10 +1,10 @@
+import BrandLogo from '@/components/BrandLogo';
 import { useAuth } from '@clerk/clerk-expo';
 import { useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import {
   Animated,
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -122,8 +122,7 @@ export function NativeWelcome() {
               wide && styles.wideHero,
             ]}
           >
-            <Image
-              source={require('@/assets/images/logo-white.png')}
+            <BrandLogo
               style={styles.logo}
               accessible
               accessibilityLabel="GospelAI"

@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 // app/(auth)/(drawer)/_layout.tsx
 import Colors from '@/constants/Colors';
 import AppHeader from '@/components/navigation/AppHeader';
@@ -69,7 +70,7 @@ export default function Layout() {
           headerLeft: () => null,
           headerTitle: () => (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Image source={require('@/assets/images/logo-white.png')} style={{ width: 34, height: 34, borderRadius: 9 }} accessible={false} />
+              <BrandLogo  style={{ width: 34, height: 34, borderRadius: 9 }} accessible={false} />
               <Text style={{ color: '#F0F5F1', fontSize: 24, fontFamily: scriptureFontFamily }}>GospelAI</Text>
             </View>
           ),
@@ -114,7 +115,7 @@ export default function Layout() {
           title: 'Chat',
           drawerIcon: () => (
             <View style={styles.item}>
-              <Image source={require('@/assets/images/logo-white.png')} style={styles.btnImage} />
+              <BrandLogo  style={styles.btnImage} />
             </View>
           ),
           headerRight: () => null,

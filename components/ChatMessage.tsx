@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 import { themedStyles, useTheme } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import UserAvatar from '@/components/UserAvatar';
@@ -145,8 +146,7 @@ const ChatMessage = ({
       <View style={[styles.loadingRow, Platform.OS === 'web' && styles.webBotRow]}>
         {isBot && (
           <View style={styles.botAvatarWrap}>
-            <Image
-              source={require('@/assets/images/logo-white.png')}
+            <BrandLogo
               style={styles.botLogo}
             />
           </View>
@@ -161,8 +161,7 @@ const ChatMessage = ({
       <View style={isBot ? [styles.rowBot, Platform.OS === 'web' && styles.webBotRow] : styles.rowUser}>
         {isBot && (
           <View style={styles.botAvatarWrap}>
-            <Image
-              source={require('@/assets/images/logo-white.png')}
+            <BrandLogo
               style={styles.botLogo}
             />
           </View>
@@ -182,8 +181,7 @@ const ChatMessage = ({
           return (
             <View key={idx} style={[styles.rowBot, Platform.OS === 'web' && styles.webBotRow]}>
               <View style={styles.botAvatarWrap}>
-                <Image
-                  source={require('@/assets/images/logo-white.png')}
+                <BrandLogo
                   style={styles.botLogo}
                 />
               </View>
@@ -255,8 +253,8 @@ const styles = themedStyles({
     marginRight: 8,
   },
   botLogo: {
-    width: 36,
-    height: 36,
+    width: 24,
+    height: 24,
     resizeMode: 'contain',
   },
 

@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 // components/ChatPage.tsx
 import ChatMessage from '@/components/ChatMessage';
 import { themedStyles, useTheme } from '@/utils/theme';
@@ -16,7 +17,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import Colors from '@/constants/Colors';
 import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ---- call your own backend (no client key) ----
@@ -217,8 +218,7 @@ const ChatPage = () => {
             renderItem={() => (
               <View style={[styles.emptyState, Platform.OS === 'web' && styles.webEmptyState]}>
                 <View style={[styles.logoContainer, Platform.OS === 'web' && styles.webLogoContainer]}>
-                  <Image
-                    source={require('@/assets/images/logo-white.png')}
+                  <BrandLogo
                     style={styles.image}
                   />
                 </View>
@@ -402,9 +402,9 @@ const styles = themedStyles({
   },
 
   image: {
-    width: 70,
-    height: 70,
-    resizeMode: 'cover',
+    width: 50,
+    height: 50,
+    resizeMode: 'contain',
   },
 
   // KeyboardAvoidingView wrapper at the bottom
