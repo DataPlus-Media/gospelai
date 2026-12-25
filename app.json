@@ -2,24 +2,25 @@
   "expo": {
     "name": "GospelAI",
     "slug": "gospelsai",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gospelsai",
     "userInterfaceStyle": "automatic",
-
     "extra": {
       "router": {},
       "notesApiBase": "https://gospelai-1.replit.app",
-      "eas": { "projectId": "bfed3b7e-5104-428d-bf14-175ec4baa880" }
+      "eas": {
+        "projectId": "bfed3b7e-5104-428d-bf14-175ec4baa880"
+      }
     },
-
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.steomi.gospelsai",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
-
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
@@ -35,13 +36,11 @@
       ],
       "package": "com.steomi.gospelsai"
     },
-
     "web": {
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-
     "plugins": [
       "expo-router",
       [
@@ -66,10 +65,11 @@
             "useFrameworks": "static"
           }
         }
-      ]
-
+      ],
+      "expo-asset"
     ],
-
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
