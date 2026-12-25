@@ -1,9 +1,11 @@
+import { useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Linking,
   Modal,
   Pressable,
@@ -12,7 +14,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { LIBRARY_WORKS } from '@/constants/libraryWorks';
+import { LIBRARY_AUTHORS, LIBRARY_WORKS } from '@/constants/libraryWorks';
+import { AUTHOR_PORTRAITS, AUTHOR_BIOS, AUTHOR_PHOTO_CREDITS, AUTHOR_LINKS } from '@/constants/authorDetails';
 import { BOOKS } from '@/constants/bibleBooks';
 import {
   commentaryForPassage,
@@ -37,6 +40,7 @@ function workFor(id: string) {
   return LIBRARY_WORKS.find(work => work.id === id);
 }
 
+
 export default function PassageInsight({
   db,
   book,
@@ -54,6 +58,7 @@ export default function PassageInsight({
   onOpenWork: (id: string) => void;
   onClose: () => void;
 }) {
+  useTheme();
   const router = useRouter();
   const { width } = useWindowDimensions();
   const wide = width >= 740;
@@ -69,6 +74,7 @@ export default function PassageInsight({
   const [sourceLoading, setSourceLoading] = useState<Record<string, boolean>>({});
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const [selectedAuthor, setSelectedAuthor] = useState<string | null>(null);
   const [mode, setMode] = useState<'authors' | 'compare'>('authors');
   const [linkError, setLinkError] = useState<string | null>(null);
   const [confirmSource, setConfirmSource] = useState<PassageMatch | null>(null);
@@ -157,6 +163,13 @@ export default function PassageInsight({
     ? `${BOOKS.find(item => item.id === book)!.name} ${chapter}` : undefined;
   const availableDownload = catalogStates.some(item => item.state === 'download' && item.work.id === 'henry-whole-bible' && chapterLabel);
   const devotionals = useMemo(() => LIBRARY_WORKS.filter(work => work.kind === 'devotional'), []);
+  const visibleRows = mode === 'compare' || !selectedAuthor
+    ? rows
+    : rows.filter(row => workFor(row.work_id)?.author === selectedAuthor);
+  const matchedAuthors = useMemo(
+    () => [...new Set(rows.map(row => workFor(row.work_id)?.author).filter((name): name is (typeof LIBRARY_AUTHORS)[number] => !!name))],
+    [rows],
+  );
 
   const loadSource = useCallback(async (row: PassageMatch) => {
     const key = rowKey(row);
@@ -299,7 +312,10 @@ export default function PassageInsight({
           {(['authors', 'compare'] as const).map(value => <Pressable key={value}
             accessibilityRole="button" accessibilityLabel={value === 'authors' ? 'Author Insights' : 'Compare sources'}
             accessibilityState={{ selected: mode === value }} aria-pressed={mode === value}
-            onPress={() => setMode(value)} style={[styles.modeTab, mode === value && styles.modeTabActive]}>
+            onPress={() => {
+              setMode(value);
+              if (value === 'compare') setSelectedAuthor(null);
+            }} style={[styles.modeTab, mode === value && styles.modeTabActive]}>
             <Text style={[styles.modeTabText, mode === value && styles.modeTabTextActive]}>{value === 'authors' ? 'Author Insights' : 'Compare'}</Text>
           </Pressable>)}
           <Pressable
@@ -318,11 +334,62 @@ export default function PassageInsight({
             <Text style={styles.sectionEyebrow}>ABOUT THIS PASSAGE</Text>
             <Text style={styles.sectionTitle}>Commentaries on {scripture?.reference ?? 'selected passage'}</Text>
           </View>
-          {loading ? <ActivityIndicator color={C.green} /> : !loadError && <Text style={styles.count}>{availableDownload ? 'Download available' : catalogStates.some(item => item.state === 'incomplete') ? 'Repair required' : `${rows.length} ${rows.length === 1 ? 'match' : 'matches'}`}</Text>}
+          {loading ? <ActivityIndicator color={C.green} /> : !loadError && <Text style={styles.count}>{availableDownload && (!selectedAuthor || selectedAuthor === 'Matthew Henry') ? 'Download available' : catalogStates.some(item => item.state === 'incomplete') ? 'Repair required' : `${visibleRows.length} ${visibleRows.length === 1 ? 'match' : 'matches'}`}</Text>}
         </View>
         <Text style={styles.intro}>
           Commentary appears when a downloaded source includes this passage. These are the authors’ preserved words, not AI-generated opinions.
         </Text>
+
+        <View style={styles.authorBrowse}>
+          <View style={styles.authorBrowseHeading}>
+            <View>
+              <Text style={styles.sectionEyebrow}>BROWSE AUTHORS</Text>
+              <Text style={styles.authorBrowseTitle}>Choose a source</Text>
+            </View>
+            {selectedAuthor ? <Pressable accessibilityRole="button" accessibilityLabel="Clear author filter" onPress={() => setSelectedAuthor(null)} style={styles.clearAuthor}><Text style={styles.clearAuthorText}>Show all</Text></Pressable> : null}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.authorBrowseList}>
+            {LIBRARY_AUTHORS.map(name => {
+              const matchCount = rows.filter(row => workFor(row.work_id)?.author === name).length;
+              const isMatched = matchedAuthors.includes(name);
+              return (
+                <Pressable key={name} accessibilityRole="button" accessibilityLabel={`Show ${name} commentary, ${matchCount} matched readings`} accessibilityState={{ selected: selectedAuthor === name }}
+                  onPress={() => { setMode('authors'); setSelectedAuthor(current => current === name ? null : name); }}
+                  style={[styles.authorBrowseCard, selectedAuthor === name && styles.authorBrowseCardActive, !isMatched && styles.authorBrowseCardQuiet]}>
+                  <Image source={AUTHOR_PORTRAITS[name]} accessibilityLabel={`Portrait of ${name}`} style={styles.authorBrowsePortrait} />
+                  <Text numberOfLines={1} style={[styles.authorBrowseName, selectedAuthor === name && styles.authorBrowseNameActive]}>{name}</Text>
+                  <Text style={styles.authorBrowseCount}>{matchCount} {matchCount === 1 ? 'reading' : 'readings'}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        {selectedAuthor ? (
+          <View style={styles.authorDetail}>
+            <View style={styles.authorDetailTop}>
+              <Image source={AUTHOR_PORTRAITS[selectedAuthor]} accessibilityLabel={`Portrait of ${selectedAuthor}`} style={styles.authorDetailPortrait} />
+              <View style={styles.authorDetailIdentity}>
+                <Text style={styles.authorDetailEyebrow}>AUTHOR PROFILE</Text>
+                <Text style={styles.authorDetailName}>{selectedAuthor}</Text>
+                <Text style={styles.authorDetailCount}>{rows.filter(row => workFor(row.work_id)?.author === selectedAuthor).length} matched readings here</Text>
+              </View>
+            </View>
+            <Text style={styles.authorDetailBio}>{AUTHOR_BIOS[selectedAuthor]}</Text>
+            {(AUTHOR_LINKS[selectedAuthor] || []).map(([title, url]) => <Pressable key={url} accessibilityRole="link" onPress={() => openExternal(url)} style={{ paddingVertical: 12 }}><Text style={{ color: C.green }}>{title} ↗</Text></Pressable>)}
+            <Pressable accessibilityRole="link" accessibilityLabel={`Portrait source: ${AUTHOR_PHOTO_CREDITS[selectedAuthor].filename} on Wikimedia Commons`} onPress={() => openExternal(AUTHOR_PHOTO_CREDITS[selectedAuthor].url)} style={styles.authorPhotoCreditLink}>
+              <Ionicons name="open-outline" size={11} color={C.muted} />
+              <Text style={styles.authorPhotoCredit}>Portrait: {AUTHOR_PHOTO_CREDITS[selectedAuthor].filename} · Wikimedia Commons</Text>
+            </Pressable>
+            <Text style={styles.authorDetailLabel}>WORKS IN THIS LIBRARY</Text>
+            {LIBRARY_WORKS.filter(work => work.author === selectedAuthor).map(work => (
+              <Pressable key={work.id} accessibilityRole="button" accessibilityLabel={`Open ${work.title} by ${selectedAuthor}`} accessibilityState={{ disabled: !!(work.blocker || work.appAccessBlocker) }} disabled={!!(work.blocker || work.appAccessBlocker)} onPress={() => onOpenWork(work.id)} style={styles.authorWorkLink}>
+                <View style={styles.authorWorkCopy}><Text style={styles.authorWorkTitle}>{work.title}</Text><Text style={styles.authorWorkKind}>{work.blocker || work.appAccessBlocker ? 'LOCKED · NOT AVAILABLE HERE' : work.kind === 'commentary' ? 'COMMENTARY' : work.kind.toUpperCase()}</Text></View>
+                <Ionicons name="arrow-forward" size={15} color={C.green} />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
 
         {loadError ? (
           <View style={styles.errorPanel}>
@@ -333,15 +400,15 @@ export default function PassageInsight({
           </View>
         ) : null}
 
-        {!loading && rows.length === 0 && !loadError && !availableDownload ? (
+        {!loading && visibleRows.length === 0 && !loadError && !(availableDownload && (!selectedAuthor || selectedAuthor === 'Matthew Henry')) ? (
           <View style={styles.emptyPanel}>
             <View style={styles.emptyMark}><Ionicons name="document-text-outline" size={19} color={C.gold} /></View>
-            <Text style={styles.emptyTitle}>{catalogStates.some(item => item.state === 'incomplete') ? 'A commentary download needs repair' : 'No verified commentary for this passage'}</Text>
-            <Text style={styles.emptyCopy}>The list below shows works you can download, editions we can’t provide in the app, and downloaded texts that don’t match this passage.</Text>
+            <Text style={styles.emptyTitle}>{selectedAuthor && rows.length > 0 ? `No matched reading by ${selectedAuthor}` : catalogStates.some(item => item.state === 'incomplete') ? 'A commentary download needs repair' : 'No verified commentary for this passage'}</Text>
+            <Text style={styles.emptyCopy}>{selectedAuthor && rows.length > 0 ? 'No downloaded commentary from this author is mapped to the selected passage. Show all authors to browse the available matches.' : 'The list below shows works you can download, editions we can’t provide in the app, and downloaded texts that don’t match this passage.'}</Text>
           </View>
         ) : null}
 
-        {rows.map(row => {
+        {visibleRows.map(row => {
           const work = workFor(row.work_id);
           if (!work) return null;
           const key = rowKey(row);
@@ -362,7 +429,10 @@ export default function PassageInsight({
                   }}
                   style={styles.sourceIdentity}
                 >
-                  <Text style={styles.authorName}>{work.author}</Text>
+                  <View style={styles.sourceAuthorLine}>
+                    <Image source={AUTHOR_PORTRAITS[work.author]} accessibilityLabel={`Portrait of ${work.author}`} style={styles.sourcePortrait} />
+                    <Text style={styles.authorName}>{work.author}</Text>
+                  </View>
                   <Text selectable style={styles.workTitle}>{work.title}</Text>
                 </Pressable>
                 <View style={styles.coverageBadge}><Text style={styles.coverageText}>{coverageLabel(row)}</Text></View>

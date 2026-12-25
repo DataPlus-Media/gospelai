@@ -1,5 +1,6 @@
 // app/(auth)/layout.tsx
 import React, { Suspense } from 'react';
+import { useTheme } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
@@ -10,6 +11,7 @@ import { migrateDbIfNeeded } from '@/utils/Database';
 import LocalDatabaseBoundary from '@/components/LocalDatabaseBoundary';
 
 export default function AuthLayout() {
+  useTheme();
   const router = useRouter();
 
   return (

@@ -77,6 +77,9 @@ async function main() {
   assert.equal(nav.entryRedirect(true, false, '(auth)'), null);
   assert.equal(nav.entryRedirect(true, false, 'login'), null);
   assert.equal(nav.entryRedirect(true, false, 'unknown'), '/');
+  assert.equal(nav.entryRedirect(true, false, 'study'), null);
+  assert.equal(nav.entryRedirect(true, true, 'study'), null);
+  assert.equal(nav.entryRedirect(true, false, 'study', true), null);
   for (const route of ['index', 'features', 'ask', 'authors-insight', 'support', 'login']) {
     assert.equal(nav.entryRedirect(true, false, route, true), null);
     assert.equal(nav.entryRedirect(true, true, route, true), null);

@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 import * as Clipboard from 'expo-clipboard';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as SQLite from 'expo-sqlite';
@@ -14,12 +15,12 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  useWindowDimensions,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -33,6 +34,8 @@ import { bibleStorageBookId } from '@/utils/bibleBookIds';
 import { completePlanDay, getSavedVerses, getStudySummary, READING_PLAN, savePosition, SavedVerse, toggleSavedVerse, verseDraft } from '@/utils/study';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scriptureFontFamily, spacing } from '@/constants/DesignTokens';
+import { loadTranslation, TRANSLATIONS, type Translation } from '@/utils/content';
+import { getHighlights, HIGHLIGHT_COLORS, saveHighlight, type LocalHighlight, type HighlightColor } from '@/utils/highlights';
 
 type VerseRow = { verse: number; text: string };
 type SearchResult = { book_id: number; chapter: number; verse: number; text: string };
@@ -61,9 +64,8 @@ function parseSimpleRef(refRaw: string | undefined): {
 }
 
 export default function BibleScreen() {
+  useTheme();
   const { ref: refParam, jump, planDay } = useLocalSearchParams<{ ref?: string; jump?: string; planDay?: string }>();
-  const { width: viewportWidth } = useWindowDimensions();
-  const compactPhoneLayout = viewportWidth <= 600;
   const appDb = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -76,6 +78,22 @@ export default function BibleScreen() {
   const [notice, setNotice] = useState('');
   const [completedDays, setCompletedDays] = useState<number[]>([]);
   const [retry, setRetry] = useState(0);
+  const [translation, setTranslation] = useState<Translation>('BSB');
+  const [versionOpen, setVersionOpen] = useState(false);
+  const [sizeOpen, setSizeOpen] = useState(false);
+  const [testament, setTestament] = useState<'All' | 'Old' | 'New'>('All');
+  const [colored, setColored] = useState<LocalHighlight[]>([]);
+  useEffect(() => { AsyncStorage.getItem('bible.translation.v1').then(value => { if (value && value in TRANSLATIONS) setTranslation(value as Translation); }).catch(() => {}); }, []);
+  useFocusEffect(useCallback(() => { getHighlights().then(setColored).catch(() => setNotice('Couldn’t load highlight colours.')); }, []));
+  const highlightId = (verse: number) => `bible:${bookName}:${chapter}:${verse}`;
+  async function colorVerse(color: HighlightColor) {
+    if (!actionVerse) return;
+    try {
+      await saveHighlight({ id: highlightId(actionVerse.verse), color, book: bookName, text: actionVerse.text, reference: `${bookName} ${chapter}:${actionVerse.verse}` });
+      if (!saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === actionVerse.verse && s.kind === 'highlight')) await toggleSavedVerse(appDb, { book: bookName, chapter, ...actionVerse, kind: 'highlight' }, false);
+      setColored(await getHighlights()); setSaved(await getSavedVerses(appDb)); setActionVerse(null);
+    } catch { setNotice('Couldn’t save this highlight. Please try again.'); }
+  }
   useEffect(() => {
     AsyncStorage.getItem('bible.readingFontSize.v1').then(value => {
       const parsed = Number(value);
@@ -117,6 +135,10 @@ export default function BibleScreen() {
       : [...current.filter(s => !(s.book === item.book && s.chapter === item.chapter && s.verse === item.verse && s.kind === kind)), item]);
     try {
       await toggleSavedVerse(appDb, item, remove);
+      if (kind === 'highlight') {
+        await saveHighlight({ id: highlightId(item.verse), color: 'Yellow', book: bookName, text: item.text, reference: `${bookName} ${chapter}:${item.verse}` }, remove);
+        setColored(await getHighlights());
+      }
       setSaved(await getSavedVerses(appDb));
       setNotice(`${kind === 'bookmark' ? 'Bookmark' : 'Highlight'} ${remove ? 'removed' : 'saved'}.`);
       setActionVerse(null);
@@ -154,6 +176,16 @@ export default function BibleScreen() {
     setSearchLoading(true);
     try {
       let results: SearchResult[] = [];
+      if (translation !== 'KJV') {
+        const text = await loadTranslation(translation);
+        for (let b = 0; b < text.length && results.length < 100; b++) {
+          for (let c = 0; c < text[b].length && results.length < 100; c++) {
+            for (const [verse, value] of Object.entries(text[b][c] || {})) {
+              if (results.length < 100 && value.toLowerCase().includes(term.toLowerCase())) results.push({ book_id: BOOKS[b].id, chapter: c + 1, verse: Number(verse), text: value });
+            }
+          }
+        }
+      } else {
       try {
         results = await db.getAllAsync<SearchResult>(
           'SELECT b.book_reference_id AS book_id,v.chapter,v.verse,v.text FROM verse v JOIN book b ON b.id=v.book_id WHERE b.id<=66 AND v.text LIKE ? LIMIT 100',
@@ -164,6 +196,7 @@ export default function BibleScreen() {
           'SELECT b.book_reference_id AS book_id,v.chapter,v.verse,v.text FROM verses v JOIN book b ON b.id=v.book_id WHERE b.id<=66 AND v.text LIKE ? LIMIT 100',
           [`%${term}%`]
         );
+      }
       }
       setSearchResults(results);
     } catch {
@@ -254,9 +287,8 @@ export default function BibleScreen() {
 
   const filteredBooks = useMemo(() => {
     const q = libSearch.trim().toLowerCase();
-    if (!q) return BOOKS;
-    return BOOKS.filter((b) => b.name.toLowerCase().includes(q));
-  }, [libSearch]);
+    return BOOKS.filter((b, i) => (testament === 'All' || (testament === 'Old' ? i < 39 : i >= 39)) && (!q || b.name.toLowerCase().includes(q)));
+  }, [libSearch, testament]);
 
   const openLibrary = () => {
     Keyboard.dismiss();
@@ -364,6 +396,11 @@ export default function BibleScreen() {
             [bookId, chapter]
           );
         }
+        if (translation !== 'KJV') {
+          const text = await loadTranslation(translation);
+          const index = BOOKS.findIndex(b => b.name === bookName);
+          out = Object.entries(text[index]?.[chapter - 1] || {}).map(([verse, text]) => ({ verse: Number(verse), text }));
+        }
         if (cancelled) return;
         setRows(out);
         visibleMeta.current = { book: bookName, chapter };
@@ -380,7 +417,7 @@ export default function BibleScreen() {
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, ready, bookName, chapter, refParam, jump]);
+  }, [db, ready, bookName, chapter, refParam, jump, translation, retry]);
 
   // After verses load, scroll to the highlighted verse (if any)
   useEffect(() => {
@@ -401,19 +438,7 @@ export default function BibleScreen() {
 
   return (
     <View style={styles.page}>
-      <View style={[styles.pageIntro, compactPhoneLayout && styles.phonePageIntro]}>
-        <Text style={[{ color: Colors.textMuted }, compactPhoneLayout && styles.phoneIntroText]}>King James Version · Bible text · available offline on this device</Text>
-        <Text style={[{ color: Colors.textMuted }, compactPhoneLayout && styles.phoneIntroText]}>Tap a verse to bookmark it, highlight it, save a note, open Authors insight, or start a chat.</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open Authors insight for ${bookName} ${chapter}`}
-          style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, paddingVertical: 12 }, compactPhoneLayout && styles.phoneIntroLink]}
-          onPress={() => router.push({ pathname: '/(auth)/(drawer)/library', params: {
-            book: String(BOOK_NAME_TO_ID[bookName]), chapter: String(chapter), jump: String(Date.now()),
-          } })}>
-          <Ionicons name="library-outline" size={19} color={Colors.coral} />
-          <Text style={{ color: Colors.coral, fontWeight: '700' }}>Authors insight</Text>
-          <Ionicons name="arrow-forward" size={16} color={Colors.coral} />
-        </TouchableOpacity>
-        {!!notice && <Text accessibilityLiveRegion="polite" style={{ color: Colors.coralSoft }}>{notice}</Text>}
+      {!!notice && <Text accessibilityLiveRegion="polite" style={{ color: Colors.coralSoft, paddingHorizontal: 20, paddingVertical: 6 }}>{notice}</Text>}
         {activePlan && <TouchableOpacity style={{ paddingVertical: 12 }} disabled={completedDays.includes(planIndex)}
           onPress={async () => {
             try { await completePlanDay(appDb, planIndex); setCompletedDays([...completedDays, planIndex]); setNotice('Plan reading completed. Return to Today for the next day.'); }
@@ -421,7 +446,6 @@ export default function BibleScreen() {
           }}>
           <Text style={{ color: Colors.coralSoft, fontWeight: '700' }}>{completedDays.includes(planIndex) ? 'Reading completed' : `Mark day ${planIndex + 1} complete · ${planEntry?.reference}`}</Text>
         </TouchableOpacity>}
-      </View>
       <Stack.Screen
         options={{
           headerTitle: () => <HeaderDropDown title="Bible" />,
@@ -458,59 +482,16 @@ export default function BibleScreen() {
         stickyHeaderIndices={[0]}
         contentContainerStyle={[styles.listContent, { paddingBottom: spacing.lg + insets.bottom }]}
         ListHeaderComponent={
-          <View style={{ backgroundColor: Colors.surfaceSubtle }} onLayout={event => { headerHeight.current = event.nativeEvent.layout.height; }}>
-            {/* Controls */}
-            <View style={[styles.controls, compactPhoneLayout && styles.phoneControls]}>
-              {/* Book (opens searchable picker) */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Book</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Choose Bible book. Current book: ${bookName}`}
-                  onPress={openLibrary}
-                >
-                  <View pointerEvents="none" style={styles.selectLike}>
-                    <TextInput value={bookName} editable={false} style={styles.input} />
-                  </View>
-                </Pressable>
-              </View>
-
-              {/* Chapter (editable by number, now behaves properly) */}
-              <View style={styles.fieldSmall}>
-                <Text style={styles.label}>Chapter</Text>
-                <TextInput
-                  accessibilityLabel="Chapter number"
-                  keyboardType="number-pad"
-                  value={chapterInput}
-                  onChangeText={(v) => {
-                    // allow user to clear while typing
-                    setChapterInput(v);
-
-                    const n = parseInt(v, 10);
-                    if (!Number.isNaN(n) && n >= 1) {
-                      // optional: clamp to max chapters for that book
-                      const meta = BOOKS.find((b) => b.name === bookName);
-                      const maxCh = meta?.chapters ?? n;
-                      const clamped = Math.min(n, maxCh);
-                      visibleMeta.current = null;
-                      pendingTarget.current = null;
-                      setHighlightVerse(null);
-                      setChapter(clamped);
-                    }
-                  }}
-                  style={styles.input}
-                />
-              </View>
-
-              {/* In-chapter search */}
-              <View style={styles.fieldSmall}>
-                <Text style={styles.label}>Version</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel="Bible version: King James Version, the only available version"
-                  accessibilityState={{ disabled: true }} disabled style={[styles.selectLike, styles.versionChoice]}>
-                  <Text style={styles.versionText}>KJV</Text>
-                </Pressable>
-              </View>
-              <View style={[styles.fontControls, compactPhoneLayout && styles.phoneFontControls]}>
+          <View style={styles.readerBar} onLayout={event => { headerHeight.current = event.nativeEvent.layout.height; }}>
+            <View style={styles.readerTop}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Choose Bible book. Current book: ${bookName}`} onPress={openLibrary} style={styles.readerTitleButton}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.readerTitle}>{bookName} {chapter} <Text style={{ fontSize: 19 }}>⌄</Text></Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Bible version: ${TRANSLATIONS[translation][0]}`} onPress={() => setVersionOpen(true)} style={styles.translationPill}><Text style={styles.versionText}>{translation} ⌄</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Bible text appearance" onPress={() => setSizeOpen(!sizeOpen)} style={styles.readerIcon}><Text style={{ color: Colors.text, fontFamily: scriptureFontFamily, fontSize: 20 }}>Aa</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Search all Bible verses" onPress={openSearch} style={styles.readerIcon}><Ionicons name="search-outline" size={20} color={Colors.text} /></Pressable>
+            </View>
+            {sizeOpen && <View style={{ paddingVertical: 10, gap: 8 }}>
                 <Text style={styles.label}>Text size</Text>
                 <View style={styles.fontControlRow}>
                   <Pressable accessibilityRole="button" accessibilityLabel="Decrease Bible text size" disabled={fontSize <= 14}
@@ -523,24 +504,16 @@ export default function BibleScreen() {
                     <Text style={styles.fontButtonText}>A+</Text>
                   </Pressable>
                 </View>
-              </View>
-              {/* In-chapter search */}
-              <View style={[styles.chapterSearch, compactPhoneLayout && styles.phoneChapterSearch]}>
-                <Text style={styles.label}>Find in chapter</Text>
-                <TextInput
-                  accessibilityLabel="Find words in this chapter"
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Find words in this chapter…"
-                  style={styles.input}
-                />
-              </View>
+            </View>}
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              {([-1, 1] as const).map(direction => <Pressable key={direction} accessibilityRole="button" accessibilityLabel={direction < 0 ? 'Previous chapter' : 'Next chapter'} disabled={direction < 0 ? bookName === BOOKS[0].name && chapter === 1 : bookName === BOOKS[65].name && chapter === BOOKS[65].chapters} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }} onPress={() => {
+                let index = BOOKS.findIndex(b => b.name === bookName); let next = chapter + direction;
+                if (next < 1) { if (!index) return; index--; next = BOOKS[index].chapters; }
+                else if (next > BOOKS[index].chapters) { if (index === BOOKS.length - 1) return; index++; next = 1; }
+                applyRef(BOOKS[index].name, next); listRef.current?.scrollToOffset({ offset: 0, animated: false });
+              }}><Text style={{ color: Colors.coral, fontSize: 26 }}>{direction < 0 ? '‹' : '›'}</Text></Pressable>)}
+              <Pressable accessibilityRole="button" accessibilityLabel="Choose chapter" onPress={openLibrary} style={{ position: 'absolute', left: '30%', right: '30%', alignItems: 'center', minHeight: 44, justifyContent: 'center' }}><Text style={{ color: Colors.textMuted }}>Chapters</Text></Pressable>
             </View>
-
-            {/* Section heading */}
-            <Text style={[styles.heading, { paddingHorizontal: 14 }, compactPhoneLayout && styles.phoneHeading]}>
-              {bookName} {chapter}
-            </Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -553,9 +526,9 @@ export default function BibleScreen() {
               onPress={() => onVerseLongPress(item.verse, item.text)}
               onLongPress={() => onVerseLongPress(item.verse, item.text)}
             >
-              <View style={[styles.verseCard, saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === item.verse && s.kind === 'highlight') && { backgroundColor: '#3a3018' }, isHit && styles.verseCardHit]}>
+              <View style={[styles.verseCard, isHit && styles.verseCardHit, saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === item.verse && s.kind === 'highlight') && { backgroundColor: HIGHLIGHT_COLORS[colored.find(h => h.id === highlightId(item.verse))?.color || 'Yellow'] }]}>
                 <Text style={[styles.verseNum, isHit && styles.verseNumHit]}>{item.verse}</Text>
-                <Text style={[styles.verseText, { fontSize, lineHeight: Math.round(fontSize * 1.42) }, isHit && styles.verseTextHit]}>{item.text}</Text>
+                <Text style={[styles.verseText, { fontSize, lineHeight: Math.round(fontSize * 1.6) }, isHit && styles.verseTextHit, saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === item.verse && s.kind === 'highlight') && { color: '#213237' }]}>{item.text}</Text>
                 {saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === item.verse && s.kind === 'bookmark') && <Ionicons name="bookmark" size={18} color={Colors.coral} />}
               </View>
             </Pressable>
@@ -573,7 +546,11 @@ export default function BibleScreen() {
       <Modal visible={!!actionVerse} transparent animationType="fade" onRequestClose={() => setActionVerse(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 24 }}>
           <View style={{ backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.coralTint, borderRadius: 18, padding: 20 }}>
-            <Text style={{ color: Colors.coral, fontSize: 18, fontWeight: '700' }}>{bookName} {chapter}:{actionVerse?.verse} · KJV</Text>
+            <Text style={{ color: Colors.coral, fontSize: 18, fontWeight: '700' }}>{bookName} {chapter}:{actionVerse?.verse} · {translation}</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Study library" onPress={() => { setActionVerse(null); router.push({ pathname: '/study', params: { book: bookName, chapter: String(chapter), translation } }); }} style={styles.actionItem}><Text style={{ color: Colors.coral }}>Study · notes & introductions</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open Authors insight for ${bookName} ${chapter}`} onPress={() => { setActionVerse(null); router.push({ pathname: '/(auth)/(drawer)/library', params: { book: String(BOOK_NAME_TO_ID[bookName]), chapter: String(chapter), jump: String(Date.now()) } }); }} style={styles.actionItem}><Text style={{ color: Colors.coral }}>Authors insight · this chapter</Text></TouchableOpacity>
+            <Text style={{ color: Colors.textMuted, paddingVertical: 10 }}>Highlight verse</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map(color => <Pressable key={color} accessibilityRole="button" accessibilityLabel={color} onPress={() => void colorVerse(color)} style={{ minHeight: 44, padding: 10, borderRadius: 12, backgroundColor: HIGHLIGHT_COLORS[color] }}><Text style={{ color: '#213237' }}>{color}</Text></Pressable>)}</View>
             {(['bookmark', 'highlight'] as const).map(kind => {
               const exists = saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === actionVerse?.verse && s.kind === kind);
               return <TouchableOpacity key={kind} onPress={() => saveMark(kind)} style={styles.actionItem}><Text style={{ color: Colors.text }}>{exists ? 'Remove' : 'Add'} {kind}</Text></TouchableOpacity>;
@@ -589,7 +566,7 @@ export default function BibleScreen() {
             }}><Text style={{ color: Colors.coral }}>Authors insight · this verse</Text></TouchableOpacity>
             <TouchableOpacity style={styles.actionItem} onPress={() => {
               if (!actionVerse) return;
-              const draft = verseDraft(`${bookName} ${chapter}:${actionVerse.verse}`, actionVerse.text);
+              const draft = verseDraft(`${bookName} ${chapter}:${actionVerse.verse}`, actionVerse.text).replace('(KJV)', `(${translation})`);
               setActionVerse(null);
               router.push({ pathname: '/(auth)/(drawer)/(chat)/new', params: { draft, draftId: String(Date.now()) } });
             }}><Text style={{ color: Colors.coralSoft }}>Ask GospelAI · edit draft first</Text></TouchableOpacity>
@@ -639,6 +616,9 @@ export default function BibleScreen() {
           </View>
 
           <View style={styles.drawerSearch}>
+            <Text style={styles.label}>Find in {bookName} {chapter}</Text>
+            <TextInput accessibilityLabel="Find words in this chapter" value={query} onChangeText={setQuery} placeholder="Find words in this chapter…" placeholderTextColor={Colors.textMuted} style={styles.drawerSearchInput} />
+            <TouchableOpacity accessibilityRole="button" onPress={closeSearch} style={styles.actionItem}><Text style={{ color: Colors.coral }}>Show chapter matches</Text></TouchableOpacity>
             <TextInput
               placeholder="Search all verses (for example, love one another)…"
               accessibilityLabel="Search all Bible verses"
@@ -665,7 +645,7 @@ export default function BibleScreen() {
           ) : searchQuery.trim().length === 0 ? (
             <View style={styles.searchCenter}>
               <Ionicons name="book-outline" size={36} color="#3a3d4a" />
-              <Text style={styles.searchDim}>Type a word or phrase to search all 31,000+ KJV verses</Text>
+              <Text style={styles.searchDim}>Type a word or phrase to search the {translation} Bible</Text>
             </View>
           ) : (
             <FlatList
@@ -698,6 +678,11 @@ export default function BibleScreen() {
       </Modal>
 
       {/* ===== Searchable Books & Chapters modal ===== */}
+      <Modal visible={versionOpen} animationType="slide" onRequestClose={() => setVersionOpen(false)}>
+        <View style={styles.drawerRoot}><View style={styles.drawerHeader}><Text style={styles.drawerTitle}>Bible translation</Text><TouchableOpacity onPress={() => setVersionOpen(false)}><Text style={styles.drawerClose}>Close</Text></TouchableOpacity></View>
+          {(Object.keys(TRANSLATIONS) as Translation[]).map(code => <Pressable key={code} accessibilityRole="button" accessibilityState={{ selected: translation === code }} onPress={() => { setTranslation(code); setVersionOpen(false); void AsyncStorage.setItem('bible.translation.v1', code).catch(() => setNotice('Translation changed for this session only.')); }} style={styles.searchRow}><Text style={styles.heading}>{code} · {TRANSLATIONS[code][0]}</Text><Text style={styles.dimText}>{TRANSLATIONS[code][1]}</Text></Pressable>)}
+        </View>
+      </Modal>
       <Modal
         visible={libOpen}
         animationType="slide"
@@ -726,6 +711,7 @@ export default function BibleScreen() {
           </View>
 
           {/* Two-pane content */}
+          <View style={{ flexDirection: 'row', paddingHorizontal: 12, gap: 12 }}>{(['All', 'Old', 'New'] as const).map(value => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: testament === value }} onPress={() => setTestament(value)} style={{ paddingVertical: 14 }}><Text style={{ color: Colors.coral, fontWeight: testament === value ? '800' : '400' }}>{value === 'All' ? 'All books' : `${value} Testament`}</Text></Pressable>)}</View>
           <View style={styles.drawerBody}>
             {/* Left: books list */}
             <View style={styles.booksPane}>
@@ -750,8 +736,9 @@ export default function BibleScreen() {
             </View>
 
             {/* Right: chapters grid */}
-            <View style={styles.chaptersPane}>
+            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12 }}>
               <Text style={styles.chaptersTitle}>{libBook}</Text>
+              <TextInput accessibilityLabel="Chapter number" keyboardType="number-pad" value={chapterInput} onChangeText={setChapterInput} onSubmitEditing={() => applyRef(libBook, Math.max(1, Math.min(BOOKS.find(b => b.name === libBook)?.chapters || 1, Number(chapterInput) || 1)))} style={[styles.input, { marginBottom: 12 }]} returnKeyType="go" />
               <View style={styles.chaptersGrid}>
                 {Array.from(
                   { length: BOOKS.find((b) => b.name === libBook)?.chapters || 1 },
@@ -771,7 +758,7 @@ export default function BibleScreen() {
                   );
                 })}
               </View>
-            </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -779,7 +766,13 @@ export default function BibleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
+  readerBar: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: Colors.background, borderBottomWidth: 1, borderColor: Colors.border, marginBottom: 12 },
+  readerTop: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  readerTitleButton: { flex: 1, minWidth: 0, minHeight: 48, justifyContent: 'center' },
+  readerTitle: { color: Colors.text, fontFamily: scriptureFontFamily, fontSize: 27, lineHeight: 34 },
+  translationPill: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, borderRadius: 18, paddingHorizontal: 10, minHeight: 36, justifyContent: 'center' },
+  readerIcon: { minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   page: {
     flex: 1,
     backgroundColor: Colors.background,
@@ -881,9 +874,9 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'flex-start',
     padding: 12,
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
+    backgroundColor: Colors.background,
+    borderRadius: 6,
+    borderWidth: 0,
     borderColor: Colors.border,
     marginBottom: 8,
   },
@@ -974,7 +967,7 @@ const styles = StyleSheet.create({
   drawerBody: { flex: 1, flexDirection: 'row' },
 
   booksPane: {
-    width: 200,
+    width: '43%',
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: Colors.border,
     backgroundColor: Colors.surfaceSubtle,

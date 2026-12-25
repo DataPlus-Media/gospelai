@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 import { useAuth } from '@clerk/clerk-expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import StudyNoteEditor from '@/components/StudyNoteEditor';
@@ -6,6 +7,7 @@ import Colors from '@/constants/Colors';
 import { scriptureFontFamily, spacing, typography } from '@/constants/DesignTokens';
 import { Note } from '@/utils/Database';
 import { getSavedVerses, referenceOf, SavedVerse, toggleSavedVerse } from '@/utils/study';
+import { getHighlights, HIGHLIGHT_COLORS, saveHighlight, type LocalHighlight } from '@/utils/highlights';
 import { loadStudyNotes, removeStudyNote, saveStudyNote } from '@/utils/studyNotes';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -15,7 +17,7 @@ import { BackHandler, FlatList, Modal, Platform, Pressable, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Tab = 'bookmarks' | 'notes' | 'highlights';
-type SavedListItem = { type: 'verse'; verse: SavedVerse } | { type: 'note'; note: Note };
+type SavedListItem = { type: 'verse'; verse: SavedVerse } | { type: 'note'; note: Note } | { type: 'author'; highlight: LocalHighlight };
 const NOTES_FILTER_KEY = 'saved.notesBookFilter.v1';
 const HIGHLIGHTS_FILTER_KEY = 'saved.highlightsBookFilter.v1';
 
@@ -34,6 +36,7 @@ export default function SavedScreen() {
 }
 
 export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }: { initialTab?: Tab; notesOnly?: boolean }) {
+  useTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -51,6 +54,7 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   const [filterTarget, setFilterTarget] = useState<'notes' | 'highlights' | null>(null);
   const [editing, setEditing] = useState<Note | null>(null);
   const [error, setError] = useState('');
+  const [colored, setColored] = useState<LocalHighlight[]>([]);
 
   const load = useCallback(async () => {
     if (signedInRef.current !== !!isSignedIn) {
@@ -65,6 +69,7 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
         AsyncStorage.getItem(HIGHLIGHTS_FILTER_KEY),
       ]);
       setItems(saved);
+      setColored(await getHighlights());
       setNotes(savedNotes);
       if (storedNotesBook && (storedNotesBook === 'All books' || BOOKS.some(book => book.name === storedNotesBook))) setNotesBook(storedNotesBook);
       if (storedHighlightsBook && (storedHighlightsBook === 'All books' || BOOKS.some(book => book.name === storedHighlightsBook))) setHighlightsBook(storedHighlightsBook);
@@ -90,6 +95,10 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   async function removeVerse(item: SavedVerse) {
     try {
       await toggleSavedVerse(db, item, true);
+      if (item.kind === 'highlight') {
+        await saveHighlight({ id: `bible:${item.book}:${item.chapter}:${item.verse}`, text: item.text, reference: referenceOf(item), color: 'Yellow' }, true);
+        setColored(await getHighlights());
+      }
       setItems(current => current.filter(saved => !(saved.book === item.book && saved.chapter === item.chapter && saved.verse === item.verse && saved.kind === item.kind)));
       setError('');
     } catch { setError(`We couldn’t remove this ${item.kind}. Try again.`); }
@@ -126,7 +135,10 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
 
   const listItems: SavedListItem[] = tab === 'notes'
     ? visibleNotes.map(note => ({ type: 'note', note }))
-    : (tab === 'highlights' ? visibleHighlights : bookmarkItems).map(verse => ({ type: 'verse', verse }));
+    : [
+      ...(tab === 'highlights' ? visibleHighlights : bookmarkItems).map(verse => ({ type: 'verse' as const, verse })),
+      ...(tab === 'highlights' ? colored.filter(h => h.work && (highlightsBook === 'All books' || h.book === highlightsBook)).map(highlight => ({ type: 'author' as const, highlight })) : []),
+    ];
   const activeFilter = tab === 'notes' ? notesBook : highlightsBook;
   const emptyText = tab === 'notes'
     ? `No notes for ${notesBook === 'All books' ? 'any book' : notesBook} yet.`
@@ -139,7 +151,7 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   const categories: { key: Tab; title: string; description: string; count: number; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: 'notes', title: 'Notes', description: 'Your personal reflections', count: notes.length, icon: 'document-text-outline' },
     { key: 'bookmarks', title: 'Bookmarks', description: 'Verses saved for later', count: bookmarkItems.length, icon: 'bookmark-outline' },
-    { key: 'highlights', title: 'Highlights', description: 'Verses marked in your Bible', count: highlightItems.length, icon: 'color-wand-outline' },
+    { key: 'highlights', title: 'Highlights', description: 'Bible verses and author paragraphs', count: highlightItems.length + colored.filter(h => h.work).length, icon: 'color-wand-outline' },
   ];
   const categoryTitle = categories.find(item => item.key === category)?.title ?? 'Saved';
   const pageWidth = width >= 900 ? 840 : width >= 600 ? 720 : undefined;
@@ -154,10 +166,10 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   }, [category]);
 
   const renderVerseCard = (item: SavedVerse) => (
-    <View style={s.card}>
+    <View style={[s.card, item.kind === 'highlight' && { borderLeftWidth: 5, borderLeftColor: HIGHLIGHT_COLORS[colored.find(h => h.id === `bible:${item.book}:${item.chapter}:${item.verse}`)?.color || 'Yellow'] }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Read ${referenceOf(item)}`}
         onPress={() => router.navigate({ pathname: '/(auth)/(drawer)/bible', params: { ref: referenceOf(item), jump: String(Date.now()) } })}>
-        <Text style={s.ref}>{referenceOf(item)} · KJV · {item.kind}</Text>
+        <Text style={s.ref}>{referenceOf(item)} · {item.kind}</Text>
         <Text style={s.text}>{item.text}</Text>
         <Text style={s.link}>Open this verse</Text>
       </Pressable>
@@ -200,20 +212,19 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
               : 'Your notes, bookmarks and highlights are saved on this device.'}
           </Text>
           <View style={s.categoryList}>
-            {categories.map(item => (
-              <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.count} ${item.count === 1 ? 'item' : 'items'}`}
-                onPress={() => setCategory(item.key)} style={({ pressed }) => [s.categoryRow, pressed && s.categoryRowPressed]}>
-                <View style={s.categoryIcon}><Ionicons name={item.icon} size={21} color={Colors.coralSoft} /></View>
-                <View style={s.categoryCopy}>
-                  <Text style={s.categoryTitle}>{item.title}</Text>
-                  <Text style={s.categoryDescription}>{item.description}</Text>
-                </View>
-                <View style={s.categoryMeta}>
-                  <Text style={s.categoryCount}>{item.count}</Text>
-                  <Text style={s.categoryCountLabel}>{item.count === 1 ? 'item' : 'items'}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-              </Pressable>
+            {[categories[1], categories[0], categories[2]].map(item => (
+              <View key={item.key} style={{ gap: 12, marginBottom: 20 }}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.count} ${item.count === 1 ? 'item' : 'items'}`} onPress={() => setCategory(item.key)} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 12 }}>
+                  <Text style={[s.categoryTitle, { fontFamily: scriptureFontFamily, fontSize: 25 }]}>{item.title}</Text><Text style={s.categoryCount}>{item.count}</Text>
+                </Pressable>
+                {item.key !== 'bookmarks' && <Pressable accessibilityRole="button" accessibilityLabel={`${item.title} book filter: ${item.key === 'notes' ? notesBook : highlightsBook}`} onPress={() => setFilterTarget(item.key as 'notes' | 'highlights')} style={s.filterButton}><Text style={s.filterText}>Filter by Bible book · {item.key === 'notes' ? notesBook : highlightsBook} ▾</Text></Pressable>}
+                {item.key === 'bookmarks' && (bookmarkItems.length ? bookmarkItems.map(verse => <React.Fragment key={referenceOf(verse)}>{renderVerseCard(verse)}</React.Fragment>) : <Text style={s.hint}>Bookmark a verse from the Bible to find it here.</Text>)}
+                {item.key === 'notes' && (visibleNotes.length ? visibleNotes.map(note => <React.Fragment key={note.id}>{renderNoteCard(note)}</React.Fragment>) : <Text style={s.hint}>Your reflections will appear here.</Text>)}
+                {item.key === 'highlights' && <>{visibleHighlights.map(verse => <React.Fragment key={referenceOf(verse)}>{renderVerseCard(verse)}</React.Fragment>)}
+                  {colored.filter(h => h.work && (highlightsBook === 'All books' || h.book === highlightsBook)).map(h => <View key={h.id} style={[s.card, { borderLeftWidth: 5, borderLeftColor: HIGHLIGHT_COLORS[h.color] }]}><Text style={s.ref}>{h.reference}</Text><Text style={s.text}>{h.text}</Text><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/(auth)/(drawer)/library', params: { work: h.work, section: h.section, paragraph: String(h.paragraph ?? 0) } })}><Text style={s.link}>Open author paragraph</Text></Pressable><Pressable accessibilityRole="button" onPress={async () => { try { await saveHighlight(h, true); setColored(await getHighlights()); } catch { setError('Couldn’t remove highlight.'); } }}><Text style={s.link}>Remove highlight</Text></Pressable></View>)}
+                  {!visibleHighlights.length && !colored.some(h => h.work && (highlightsBook === 'All books' || h.book === highlightsBook)) && <Text style={s.hint}>No highlights in this selection.</Text>}
+                </>}
+              </View>
             ))}
           </View>
         </ScrollView>
@@ -246,11 +257,15 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
           </View>
           <FlatList
             data={listItems}
-            keyExtractor={item => item.type === 'verse' ? `${referenceOf(item.verse)}-${item.verse.kind}` : `note-${item.note.id}`}
+            keyExtractor={item => item.type === 'verse' ? `${referenceOf(item.verse)}-${item.verse.kind}` : item.type === 'author' ? item.highlight.id : `note-${item.note.id}`}
             style={s.categoryItemsList}
             contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, spacing.lg) + spacing.xl }}
             ListEmptyComponent={<Text style={s.empty}>{emptyText}</Text>}
-            renderItem={({ item }) => item.type === 'verse' ? renderVerseCard(item.verse) : renderNoteCard(item.note)}
+            renderItem={({ item }) => item.type === 'verse' ? renderVerseCard(item.verse) : item.type === 'note' ? renderNoteCard(item.note) : <View style={[s.card, { borderLeftWidth: 5, borderLeftColor: HIGHLIGHT_COLORS[item.highlight.color] }]}>
+              <Text style={s.ref}>{item.highlight.reference}</Text><Text style={s.text}>{item.highlight.text}</Text>
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/(auth)/(drawer)/library', params: { work: item.highlight.work, section: item.highlight.section, paragraph: String(item.highlight.paragraph ?? 0) } })} style={s.actionButton}><Text style={s.link}>Open author paragraph</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={async () => { try { await saveHighlight(item.highlight, true); setColored(await getHighlights()); } catch { setError('Couldn’t remove highlight. Please retry.'); } }} style={s.actionButton}><Text style={s.link}>Remove highlight</Text></Pressable>
+            </View>}
           />
         </View>
       )}
@@ -277,7 +292,7 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles({
   page: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   overviewScroll: { flex: 1, width: '100%', alignSelf: 'center' },
   overviewContent: { width: '100%', alignSelf: 'center', paddingTop: spacing.xs },

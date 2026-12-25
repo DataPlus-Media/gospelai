@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { themedStyles, useTheme } from '@/utils/theme';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 
@@ -31,6 +32,7 @@ function getRevolutCheckoutUrl(value: string | undefined): string | null {
 }
 
 export default function SupportWebFallback() {
+  useTheme();
   const [openError, setOpenError] = useState('');
   const eligibilityConfirmed =
     process.env.EXPO_PUBLIC_REVOLUT_ELIGIBILITY_APPROVED === 'true';
@@ -51,10 +53,10 @@ export default function SupportWebFallback() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <View style={styles.center}>
+      <ScrollView contentContainerStyle={styles.center}>
         <View style={styles.card}>
           <View style={styles.mark} />
-          <Text style={styles.eyebrow}>GOSPELAI</Text>
+          <Text style={styles.eyebrow}>Help share the Word</Text>
           <Text style={styles.title}>Support GospelAI</Text>
           <Text style={styles.body}>
             Your support helps us share clear, Bible-based answers and
@@ -92,7 +94,7 @@ export default function SupportWebFallback() {
             </Text>
           </View>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -142,26 +144,18 @@ function CheckoutOption({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: Colors.background },
   center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 22,
+    flexGrow: 1,
+    padding: 18,
     width: '100%',
-    maxWidth: 560,
+    maxWidth: 796,
     alignSelf: 'center',
   },
   card: {
     width: '100%',
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 22,
-    paddingHorizontal: 24,
-    paddingVertical: 34,
+    paddingVertical: 18,
   },
   mark: {
     width: 42,
@@ -178,22 +172,27 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    fontSize: 27,
-    fontWeight: '800',
+    fontSize: 33,
+    fontWeight: '700',
     color: Colors.text,
     marginBottom: 12,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   body: {
     fontSize: 15,
     color: Colors.textMuted,
-    textAlign: 'center',
+    textAlign: 'left',
     lineHeight: 24,
   },
   options: {
     width: '100%',
     marginTop: 28,
     gap: 12,
+    backgroundColor: Colors.surface,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    padding: 20,
   },
   option: {
     gap: 6,
@@ -202,7 +201,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontSize: 16,
     fontWeight: '700',
-    textAlign: 'center',
+    textAlign: 'left',
     marginBottom: 2,
   },
   checkoutButton: {
@@ -210,7 +209,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.coral,
-    borderRadius: 12,
+    borderRadius: 25,
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
@@ -223,7 +222,7 @@ const styles = StyleSheet.create({
     opacity: 0.82,
   },
   checkoutText: {
-    color: '#FFFFFF',
+    color: Colors.background,
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',

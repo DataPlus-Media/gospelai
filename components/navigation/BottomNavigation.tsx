@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
 import React from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { themedStyles, useTheme } from '@/utils/theme';
 
 const destinations = [
   { label: 'Today', path: '/today', href: '/(auth)/(drawer)/today', icon: 'home-outline' },
@@ -12,6 +13,7 @@ const destinations = [
 ] as const;
 
 export default function BottomNavigation() {
+  const { colors } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -38,9 +40,9 @@ export default function BottomNavigation() {
                 Keyboard.dismiss();
                 router.navigate(item.href);
               }}
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.item, selected && { backgroundColor: colors.tint, borderRadius: 18 }, pressed && styles.pressed]}
             >
-              <Ionicons name={item.icon} size={21} color={selected ? '#AAE5DE' : '#9BB0B4'} accessible={false} />
+              <Ionicons name={item.icon} size={21} color={selected ? colors.accent : colors.muted} accessible={false} />
               <Text style={[styles.label, selected && styles.selected]}>{item.label}</Text>
             </Pressable>
           );
@@ -59,11 +61,11 @@ export function MainScreenLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   screen: { flex: 1 },
   content: { flex: 1, minHeight: 0 },
   bar: { backgroundColor: '#101F22', borderTopWidth: 1, borderTopColor: '#2D464B', paddingTop: 6 },
-  items: { width: '100%', maxWidth: 860, alignSelf: 'center', flexDirection: 'row' },
+  items: { width: '100%', maxWidth: 796, paddingHorizontal: 18, alignSelf: 'center', flexDirection: 'row' },
   item: { flex: 1, minHeight: 58, minWidth: 44, paddingVertical: 8, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center', gap: 5 },
   label: { fontSize: 11, lineHeight: 16, color: '#9BB0B4', textAlign: 'center' },
   selected: { color: '#AAE5DE', fontWeight: '700' },

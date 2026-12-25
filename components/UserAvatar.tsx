@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
-import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { themedStyles, useTheme } from '@/utils/theme';
+import { StyleProp, Text, View, ViewStyle } from 'react-native';
 
 type UserAvatarProps = {
   isSignedIn?: boolean | null;
@@ -33,6 +34,7 @@ export default function UserAvatar({
   radius = 12,
   style,
 }: UserAvatarProps) {
+  useTheme();
   const initials = isSignedIn ? getInitials(firstName, lastName, fallbackName) : '';
 
   return (
@@ -55,7 +57,7 @@ export default function UserAvatar({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   avatar: {
     alignItems: 'center',
     justifyContent: 'center',

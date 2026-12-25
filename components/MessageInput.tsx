@@ -1,4 +1,5 @@
 import Colors from '@/constants/Colors';
+import { themedStyles, useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -25,7 +26,9 @@ export type Props = {
 
 
 const MessageInput = ({ onShouldSend, onNewChat, draft, draftId, disabled }: Props) => {
+  useTheme();
   const [message, setMessage] = useState('');
+  const [inputHeight, setInputHeight] = useState(44);
   useEffect(() => { setMessage(draft || ''); }, [draft, draftId]);
   const { bottom } = useSafeAreaInsets();
   const expanded = useSharedValue(0);
@@ -69,7 +72,7 @@ const MessageInput = ({ onShouldSend, onNewChat, draft, draftId, disabled }: Pro
     <View
       style={[
         styles.dock,
-        { paddingBottom: bottom, paddingTop: 10 },
+        { paddingBottom: Math.min(bottom, 8) + 8, paddingTop: 10 },
         Platform.OS === 'web' && styles.webBlur,
       ]}
     >
@@ -116,7 +119,9 @@ const MessageInput = ({ onShouldSend, onNewChat, draft, draftId, disabled }: Pro
           style={[
             styles.messageInput,
             Platform.OS === 'ios' && styles.iosMessageInput,
+            { height: inputHeight },
           ]}
+          onContentSizeChange={event => setInputHeight(Math.min(120, Math.max(44, event.nativeEvent.contentSize.height)))}
           onFocus={collapseItems}
           onChangeText={onChangeText}
           value={message}
@@ -136,14 +141,14 @@ const MessageInput = ({ onShouldSend, onNewChat, draft, draftId, disabled }: Pro
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   dock: {
     width: '100%',
     backgroundColor: 'transparent',
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     paddingHorizontal: 20,
   },
   iosRow: {
@@ -159,10 +164,13 @@ const styles = StyleSheet.create({
   },
   messageInput: {
     flex: 1,
+    maxHeight: 120,
     marginHorizontal: 10,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 20,
     padding: 10,
+    fontSize: 16,
+    lineHeight: 22,
     color: Colors.header_txt,
     borderColor: Colors.border,
     backgroundColor: Colors.surfaceRaised,
@@ -206,7 +214,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   newChatText: {
-    color: '#f3f4f6',
+    color: Colors.text,
     fontSize: 14,
     fontWeight: '600',
   },

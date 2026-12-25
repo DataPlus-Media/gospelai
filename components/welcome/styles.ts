@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { themedStyles } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import { scriptureFontFamily } from '@/constants/DesignTokens';
 
-export const welcomeStyles = StyleSheet.create({
+export const welcomeStyles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: Colors.background,

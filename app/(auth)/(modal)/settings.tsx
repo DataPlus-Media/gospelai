@@ -8,6 +8,7 @@
 // ✅ Keeps your dark card / rounded style
 
 import UserAvatar from '@/components/UserAvatar';
+import { themedStyles, useTheme } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import { useAuth, useOAuth, useUser } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,6 +32,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 WebBrowser.maybeCompleteAuthSession();
 
 export default function SettingsScreen() {
+  useTheme();
   const router = useRouter();
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
@@ -289,7 +291,7 @@ export default function SettingsScreen() {
                     <Text style={styles.dangerTitle}>This is permanent</Text>
                     <Text style={styles.dangerText}>
                       Deleting your account removes your profile and any synced data.
-                      Type <Text style={{ fontWeight: '900', color: '#fff' }}>DELETE</Text> to
+                      Type <Text style={{ fontWeight: '900', color: Colors.text }}>DELETE</Text> to
                       confirm.
                     </Text>
 
@@ -362,10 +364,10 @@ export default function SettingsScreen() {
                     <Ionicons
                       name="logo-apple"
                       size={18}
-                      color="#000"
+                      color={Colors.background}
                       style={{ marginRight: 10 }}
                     />
-                    <Text style={[styles.authBtnText, { color: '#000' }]}>
+                    <Text style={[styles.authBtnText, { color: Colors.background }]}>
                       Continue with Apple
                     </Text>
                   </Pressable>
@@ -387,10 +389,10 @@ export default function SettingsScreen() {
                     <Ionicons
                       name="logo-google"
                       size={18}
-                      color="#fff"
+                      color={Colors.text}
                       style={{ marginRight: 10 }}
                     />
-                    <Text style={[styles.authBtnText, { color: '#fff' }]}>
+                    <Text style={[styles.authBtnText, { color: Colors.text }]}>
                       Continue with Google
                     </Text>
                   </Pressable>
@@ -411,8 +413,8 @@ export default function SettingsScreen() {
                           focusedAction === 'email-sign-up' && styles.focused,
                         ])}
                       >
-                        <Ionicons name="mail" size={16} color="#fff" />
-                        <Text style={styles.smallBtnText} numberOfLines={2}>
+                        <Ionicons name="mail" size={16} color={Colors.background} />
+                        <Text style={[styles.smallBtnText, { color: Colors.background }]} numberOfLines={2}>
                           Sign up with email
                         </Text>
                       </TouchableOpacity>
@@ -432,7 +434,7 @@ export default function SettingsScreen() {
                           focusedAction === 'email-login' && styles.focused,
                         ])}
                       >
-                        <Ionicons name="log-in-outline" size={16} color="#fff" />
+                        <Ionicons name="log-in-outline" size={16} color={Colors.text} />
                         <Text style={styles.smallBtnText} numberOfLines={1}>
                           Log in
                         </Text>
@@ -485,7 +487,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   page: {
     flex: 1,
     backgroundColor: Colors.background,
@@ -729,7 +731,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   deleteBtnText: {
-    color: '#fff',
+    color: Colors.background,
     fontWeight: '900',
     fontSize: 14,
   },

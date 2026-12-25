@@ -1,5 +1,6 @@
+import { themedStyles } from '@/utils/theme';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Colors from '@/constants/Colors';
 
 type Idea = { title: string; text: string };
@@ -102,7 +103,7 @@ const MessageIdeas = ({ onSelectCard, ideas, loading }: Props) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   scrollContent: {
     paddingHorizontal: 20,
     paddingVertical: 10,

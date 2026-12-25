@@ -1,7 +1,8 @@
+import { themedStyles } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import { StyleSheet } from 'react-native';
 
-export const defaultStyles = StyleSheet.create({
+export const defaultStyles = themedStyles({
   btn: {
     height: 50,
     borderRadius: 12,

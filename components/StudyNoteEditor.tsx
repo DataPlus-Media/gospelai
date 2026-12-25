@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
@@ -8,7 +9,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -31,6 +31,7 @@ export default function StudyNoteEditor({
   onClose: () => void;
   onSave: (content: string) => Promise<void>;
 }) {
+  useTheme();
   const [content, setContent] = useState(initialContent);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -103,7 +104,7 @@ export default function StudyNoteEditor({
   );
 }
 
-const s = StyleSheet.create({
+const s = themedStyles({
   screen: { flex: 1, backgroundColor: Colors.background },
   header: { minHeight: 72, paddingHorizontal: 18, borderBottomWidth: 1, borderBottomColor: Colors.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyebrow: { color: Colors.coralSoft, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },

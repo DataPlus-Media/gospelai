@@ -93,7 +93,7 @@ async function main() {
     await button('Read full source section: John 3').click();
     await text('AUTHOR & CONTRIBUTORS').waitFor();
     await text('ABOUT THIS EDITION').waitFor();
-    await text('The source says this text may be freely shared.').waitFor();
+    await page.getByText('The source says this text may be freely shared.', { exact: true }).first().waitFor();
     await page.getByRole('link', { name: 'Open source edition' }).waitFor();
     await page.getByRole('link', { name: 'View source sharing details' }).waitFor();
     console.log('PASS guest verse header, actual KJV, distinct unavailable states, real download, honest single source and provenance');
@@ -153,13 +153,18 @@ async function main() {
     await navigate('/library?book=43&chapter=3&verse=16&jump=multi');
     await text('3 matches').waitFor();
     assert.equal(await text('TEST ONLY devotional').count(), 0);
+    await button('Show John Gill commentary, 0 matched readings').click();
+    await text('No matched reading by John Gill').waitFor();
+    await button('Compare sources').click();
+    await text('3 matches').waitFor();
+    assert.equal(await button('Clear author filter').count(), 0, 'comparison returns to all eligible authors');
     await button('Add John 3 to comparison').click();
     await button('Add TEST ONLY test-range to comparison').click();
     await text('2/2').waitFor();
     assert.equal(await button('Add TEST ONLY test-single to comparison').isDisabled(), true);
     const first = page.getByLabel('Comparison source 1', { exact: true });
     const second = page.getByLabel('Comparison source 2', { exact: true });
-    await first.getByText('DOWNLOADED EDITION NOTICES', { exact: true }).waitFor();
+    await first.getByText('ABOUT THIS EDITION', { exact: true }).waitFor();
     await second.getByText('Verses 14–21', { exact: true }).waitFor();
     assert.ok((await first.innerText()).includes('Matthew Henry'));
     assert.ok((await second.innerText()).includes('Commentary on the Whole Bible'));
@@ -178,8 +183,8 @@ async function main() {
     await button('Add TEST ONLY test-range to comparison').click();
     await context.setOffline(true);
     await button('Add John 3 to comparison').click();
-    await first.getByText('DOWNLOADED EDITION NOTICES', { exact: true }).waitFor();
-    await second.getByText('DOWNLOADED EDITION NOTICES', { exact: true }).waitFor();
+    await first.getByText('ABOUT THIS EDITION', { exact: true }).waitFor();
+    await second.getByText('ABOUT THIS EDITION', { exact: true }).waitFor();
     await navigate('/library?book=43&chapter=3&verse=22&jump=changed');
     await text('John 3:22').waitFor();
     await text('1 match').waitFor();
@@ -189,7 +194,7 @@ async function main() {
     await text('0/2').waitFor();
     await button('Author Insights').click();
     await button('Read full source section: John 3').click();
-    await text('DOWNLOADED EDITION NOTICES').waitFor();
+    await text('ABOUT THIS EDITION').waitFor();
     await navigate('/library?book=45&chapter=1&verse=1&jump=contributor');
     await button('Read full source section: Romans 1').click();
     await page.getByText('Completed by John Evans', { exact: false }).waitFor();
@@ -235,7 +240,7 @@ async function main() {
     await context.setOffline(true);
     await navigate('/library?book=43&chapter=4&verse=1&jump=offline-reopen');
     await button('Read full source section: John 4').click();
-    await text('DOWNLOADED EDITION NOTICES').waitFor();
+    await text('ABOUT THIS EDITION').waitFor();
     await context.setOffline(false);
     console.log('PASS John 3:18 download failure/retry, automatic return, detail return, removal/reinstall, incomplete repair and offline reopening');
     assert.deepEqual(errors, []);

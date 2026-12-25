@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 import Colors from '@/constants/Colors';
+import { themedStyles, themeColor } from '@/utils/theme';
 
-export const drawerPalette = {
+const legacyPalette = {
   background: Colors.background,
   panel: Colors.surface,
   panelRaised: Colors.surfaceRaised,
@@ -13,25 +14,26 @@ export const drawerPalette = {
   burgundyDeep: Colors.plum,
   gold: Colors.brass,
 };
+export const drawerPalette = new Proxy(legacyPalette, { get(target, key: keyof typeof legacyPalette) { return themeColor(target[key]); } });
 
 const p = drawerPalette;
 
-export const drawerStyles = StyleSheet.create({
-  drawer: { flex: 1, backgroundColor: p.background },
-  brandHeader: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 16, backgroundColor: p.background },
+export const drawerStyles = themedStyles({
+  drawer: { flex: 1, backgroundColor: p.panel },
+  brandHeader: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 16, backgroundColor: p.panel },
   brandLine: { flexDirection: 'row', alignItems: 'center', gap: 13 },
-  logoFrame: { width: 54, height: 54, borderRadius: 17, overflow: 'hidden', borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: p.panelRaised },
-  brandLogo: { width: 54, height: 54 },
+  logoFrame: { width: 36, height: 36, borderRadius: 9, overflow: 'hidden', backgroundColor: '#173538' },
+  brandLogo: { width: 36, height: 36 },
   brandCopy: { flex: 1 },
   brandName: { color: p.text, fontSize: 22, fontWeight: '700', letterSpacing: 0.1 },
-  brandTagline: { marginTop: 5, color: p.muted, fontSize: 8, fontWeight: '700', letterSpacing: 1.3 },
+  brandTagline: { marginTop: 5, color: p.gold, fontSize: 10 },
   brandRule: { marginTop: 17, flexDirection: 'row', alignItems: 'center', gap: 10 },
   ruleLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: p.border },
   scrollContent: { paddingTop: 0, paddingBottom: 18 },
   navGroup: { paddingHorizontal: 15, marginTop: 5, marginBottom: 12 },
   groupLabel: { marginLeft: 12, marginBottom: 8, color: p.quiet, fontSize: 10, fontWeight: '700', letterSpacing: 1.5 },
   navItem: { minHeight: 54, borderRadius: 14, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' },
-  navItemSelected: { backgroundColor: p.burgundyDeep, borderWidth: 1, borderColor: Colors.borderStrong },
+  navItemSelected: { backgroundColor: p.burgundyDeep },
   selectedRail: { position: 'absolute', left: 0, top: 11, bottom: 11, width: 3, borderTopRightRadius: 3, borderBottomRightRadius: 3, backgroundColor: Colors.sky },
   iconTile: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 11, backgroundColor: Colors.surfaceRaised, borderWidth: 1, borderColor: Colors.border },
   iconTileSelected: { backgroundColor: Colors.coralTint, borderColor: Colors.borderStrong },
@@ -66,7 +68,7 @@ export const drawerStyles = StyleSheet.create({
   signInBtn: { flex: 0.78, minHeight: 47, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surfaceRaised, borderWidth: 1, borderColor: Colors.border },
   signInText: { color: p.text, fontSize: 13, fontWeight: '600' },
   createBtn: { flex: 1.22, minHeight: 47, borderRadius: 13, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: p.burgundy, borderWidth: 1, borderColor: Colors.coralSoft },
-  createText: { color: p.text, fontSize: 13, fontWeight: '700' },
+  createText: { color: Colors.background, fontSize: 13, fontWeight: '700' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.72)', justifyContent: 'center', padding: 22 },
   modalCard: { backgroundColor: Colors.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: Colors.borderStrong },
   modalEyebrow: { color: p.gold, fontSize: 9, fontWeight: '700', letterSpacing: 1.5 },

@@ -22,5 +22,47 @@
     "bytes": 1544618,
     "sha256": "a560bd734f1ed524815fd17dbd2337bd02c56d82ba2b54e516be03dbd149c509",
     "sections": 732
+  },
+  "ryle-gospels": {
+    "revision": "reference-ryle-gospels-1",
+    "bytes": 3191857,
+    "sha256": "aaf8f56e9c6452f42fb4211cff98ebc328252b5b15523f94791e8f01b74e291e",
+    "sections": 89
+  },
+  "calvin-commentaries": {
+    "revision": "reference-calvin-commentaries-1",
+    "bytes": 35106744,
+    "sha256": "8d220612a0aa6bfe9f6c832cdc0fa272c21b58c953c02fd40ba3ffd356c01065",
+    "sections": 801
+  },
+  "spurgeon-checkbook": {
+    "revision": "reference-spurgeon-checkbook-1",
+    "bytes": 540979,
+    "sha256": "28a9d690b62b5a14e5b0ce1d863e4756afef0c0d4bf653b252bb09ebb84a0c08",
+    "sections": 366
+  },
+  "luther-galatians": {
+    "revision": "reference-luther-galatians-1",
+    "bytes": 471793,
+    "sha256": "38bfd9c0bddfd44a7ef6bb175b11e9a68ad1fa50a86c3c9551f9932d916a9dcb",
+    "sections": 6
+  },
+  "moody-overcoming": {
+    "revision": "reference-moody-overcoming-1",
+    "bytes": 184345,
+    "sha256": "da2c9111c3fe76eaf8ebe38a69eaf1ef8ee47d2efe070a5e1d152928413ab755",
+    "sections": 9
+  },
+  "meyer-holiest": {
+    "revision": "reference-meyer-holiest-1",
+    "bytes": 444426,
+    "sha256": "611ba90a513229d702c6a61dc59e4ea96259ae83dfad5396b7474025727b5c4c",
+    "sections": 35
+  },
+  "meyer-homily": {
+    "revision": "reference-meyer-homily-1",
+    "bytes": 473467,
+    "sha256": "5e346b62028d695e6529079b04c9d584aa28ca04567ed8bc6c2f8eb972ca5bdc",
+    "sections": 241
   }
 }

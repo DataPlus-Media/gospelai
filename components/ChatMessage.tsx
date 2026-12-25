@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 import UserAvatar from '@/components/UserAvatar';
 import { saveStudyNote } from '@/utils/studyNotes';
@@ -12,7 +13,6 @@ import {
   Alert,
   Image,
   Pressable,
-  StyleSheet,
   Text,
   View,
   Linking,
@@ -94,6 +94,7 @@ const ChatMessage = ({
   prompt,
   loading,
 }: Message & { loading?: boolean }) => {
+  useTheme();
   const router = useRouter();
   const { isSignedIn, getToken } = useAuth();
   const { user } = useUser();
@@ -218,7 +219,7 @@ const ChatMessage = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   rowBot: {
     flexDirection: 'row',
     alignItems: 'flex-end',

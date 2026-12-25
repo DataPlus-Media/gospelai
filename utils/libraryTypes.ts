@@ -26,7 +26,7 @@ export type LibraryPackage = {
 
 export type LibraryWork = {
   id: string;
-  author: 'Matthew Henry' | 'John Gill' | 'Charles Spurgeon';
+  author: (typeof import('@/constants/libraryWorks').LIBRARY_AUTHORS)[number];
   title: string;
   kind: 'commentary' | 'devotional' | 'book';
   edition: string;

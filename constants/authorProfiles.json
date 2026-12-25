@@ -1,0 +1,65 @@
+[
+ {
+  "name": "Matthew Henry",
+  "years": "1662–1714",
+  "bio": "English minister and Bible commentator. His concise commentary groups verses into passages and draws out practical lessons for Christian life.",
+  "file": "Matthew_Henry_Portrait_1707.png",
+  "type": "jpeg"
+ },
+ {
+  "name": "J. C. Ryle",
+  "years": "1816–1900",
+  "bio": "The first Anglican bishop of Liverpool. He wrote Expository Thoughts on the Gospels for personal reading and family worship.",
+  "file": "JCRylePhoto.jpg",
+  "type": "jpeg"
+ },
+ {
+  "name": "John Calvin",
+  "years": "1509–1564",
+  "bio": "A French Reformer who taught in Geneva. His commentaries pay close attention to the argument of a passage and its historical setting.",
+  "file": "John_Calvin_Museum_Catharijneconvent_RMCC_s84_cropped.png",
+  "type": "jpeg"
+ },
+ {
+  "name": "Charles Spurgeon",
+  "years": "1834–1892",
+  "bio": "A London Baptist preacher. His verse expositions grew out of public Scripture readings. His devotionals offer short reflections for each day.",
+  "file": "Charles_Haddon_Spurgeon_by_Alexander_Melville.jpg",
+  "type": "jpeg"
+ },
+ {
+  "name": "A. W. Tozer",
+  "years": "1897–1963",
+  "bio": "An American pastor and editor whose preaching explored worship, the character of God and the person of Christ. Read his teaching on John at the original sources.",
+  "file": "AW_Tozer.svg",
+  "type": "png"
+ },
+ {
+  "name": "Martin Luther",
+  "years": "1483–1546",
+  "bio": "German Reformer and professor of theology at Wittenberg. His lectures on Galatians explore faith, grace and the place of the law.",
+  "file": "Lucas_Cranach_d.%C3%84._-_Martin_Luther%2C_1528_%28Veste_Coburg%29.jpg",
+  "type": "jpeg"
+ },
+ {
+  "name": "D. L. Moody",
+  "years": "1837–1899",
+  "bio": "American evangelist Dwight Lyman Moody used stories and everyday situations to teach about faith, repentance and Christian character.",
+  "file": "Dwight_Lyman_Moody_c.1900.jpg",
+  "type": "jpeg"
+ },
+ {
+  "name": "F. B. Meyer",
+  "years": "1847–1929",
+  "bio": "English Baptist minister Frederick Brotherton Meyer wrote devotional reflections on individual verses and a series of expositions on Hebrews.",
+  "file": "LA2-F-B-Meyer.png",
+  "type": "jpeg"
+ },
+ {
+  "name": "John Gill",
+  "years": "1697–1771",
+  "bio": "London Baptist minister and biblical scholar. His exposition often discusses Hebrew, Greek and historic Jewish interpretations.",
+  "file": "John_Gill_by_Vertue.png",
+  "type": "jpeg"
+ }
+]

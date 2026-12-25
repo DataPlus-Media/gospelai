@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 // app/(auth)/(drawer)/support.tsx
 
 import {
@@ -14,7 +15,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableWithoutFeedback,
@@ -72,6 +72,7 @@ function AmountChips({
 }
 
 export default function SupportScreen() {
+  useTheme();
   const [amount, setAmount] = useState(5);
   const [freq, setFreq] = useState<'once' | 'monthly'>('once');
   const [amountFocused, setAmountFocused] = useState(false);
@@ -492,7 +493,7 @@ export default function SupportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   page: {
     flex: 1,
     backgroundColor: Colors.background,
@@ -608,7 +609,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
   },
-  ctaText: { color: '#fff', fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  ctaText: { color: Colors.background, fontSize: 16, fontWeight: '800', textAlign: 'center' },
   pressed: { opacity: 0.78 },
   focused: {
     borderColor: Colors.coral,

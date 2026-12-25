@@ -15,6 +15,8 @@ export function entryRedirect(
   isWeb = false,
 ) {
   if (!isLoaded) return null;
+  // The local study library is a reader route, available to guests and accounts.
+  if (first === 'study') return null;
   if (isWeb && (!first || WEB_PUBLIC_ROUTES.has(first))) return null;
   if (isSignedIn) return first === '(auth)' ? null : '/(auth)/(drawer)/today';
   return !first || first === 'index' || first === '(auth)' || first === 'login' ? null : '/';

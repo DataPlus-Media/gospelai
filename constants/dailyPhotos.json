@@ -1,0 +1,306 @@
+{
+ "photos": [
+  {
+   "id": "0",
+   "name": "Sea of Galilee",
+   "credit": "Obendorf",
+   "url": "https://commons.wikimedia.org/wiki/File%3AView_of_the_Sea_of_Galilee_from_the_Mount_of_the_Beatitudes.jpg",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "id": "1",
+   "name": "River Jordan",
+   "credit": "Rav",
+   "url": "https://commons.wikimedia.org/wiki/File%3AYardenit_-_Jordan_River.JPG",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+   "id": "2",
+   "name": "Jerusalem from above",
+   "credit": "Amr Miqdadi",
+   "url": "https://commons.wikimedia.org/wiki/File%3AOld_City_Jerusalem.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "11",
+   "name": "A Galilean fishing boat",
+   "credit": "Warfieldian",
+   "url": "https://commons.wikimedia.org/wiki/File%3AAncient_Boat_of_Sea_of_Galilee.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "15",
+   "name": "The springs of En Gedi",
+   "credit": "The Turtle Ninja",
+   "url": "https://commons.wikimedia.org/wiki/File%3AWaterfall_at_Ein_Gedi.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+   "id": "16",
+   "name": "Dead Sea from Masada",
+   "credit": "David Weekly",
+   "url": "https://commons.wikimedia.org/wiki/File:Dead_Sea_from_Masada.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+   "id": "17",
+   "name": "Jericho and its plain",
+   "credit": "Davide Mauro",
+   "url": "https://commons.wikimedia.org/wiki/File%3AJericho_from_Tell_es-Sultan_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "i039d12",
+   "name": "Hills of Galilee",
+   "credit": "מלאק אבו גוש",
+   "url": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_29562_Givaat_Ravid.JPG",
+   "licence": "CC-BY-2.5",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.5/"
+  },
+  {
+   "id": "i047ce9",
+   "name": "Mount Carmel",
+   "credit": "Chadner",
+   "url": "https://commons.wikimedia.org/wiki/File:Caiobadner_-_mount_carmel.JPG",
+   "licence": "PD",
+   "licenceUrl": "https://commons.wikimedia.org/wiki/File:Caiobadner_-_mount_carmel.JPG"
+  },
+  {
+   "id": "i45ab11",
+   "name": "Sea of Galilee",
+   "credit": "Bahnfrend",
+   "url": "https://commons.wikimedia.org/wiki/File:View_from_the_Mount_of_Beatitudes,_2019_(04).jpg",
+   "licence": "CC-BY-SA-4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "idee309",
+   "name": "Jerusalem city wall",
+   "credit": "Lipaphotography",
+   "url": "https://commons.wikimedia.org/wiki/File:The_walls_of_the_old_city_of_jerusalem.JPG",
+   "licence": "CC-BY-SA-3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+   "id": "i6449a7",
+   "name": "Jerusalem",
+   "credit": "Godot13",
+   "url": "https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-Aerial-Temple_Mount-(south_exposure).jpg",
+   "licence": "CC-BY-SA-4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "ie64eca",
+   "name": "Nazareth",
+   "credit": "FLASHPACKER TRAVELGUIDE",
+   "url": "https://commons.wikimedia.org/wiki/File:Israel_Nazareth_Old_City_Altstadt_Verk%C3%BCndigungsbasilika_Church_of_Annunciation_(34714423420).jpg",
+   "licence": "CC-BY-SA-2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  },
+  {
+   "id": "i441854",
+   "name": "Eastern Galilee",
+   "credit": "Hanay",
+   "url": "https://commons.wikimedia.org/wiki/File:The_Kinneret_from_Ophir_Overlook_1.JPG",
+   "licence": "CC-BY-SA-3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+   "id": "i2be58f",
+   "name": "Mount Hermon",
+   "credit": "Almog",
+   "url": "https://commons.wikimedia.org/wiki/File:Hermonsnow.jpg",
+   "licence": "PD",
+   "licenceUrl": "https://commons.wikimedia.org/wiki/File:Hermonsnow.jpg"
+  },
+  {
+   "id": "i799e22",
+   "name": "Hills near the Dead Sea",
+   "credit": "Zairon",
+   "url": "https://commons.wikimedia.org/wiki/File:Shawbak_Blick_von_der_Festung_Shawbak_04.JPG",
+   "licence": "CC-BY-SA-3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+   "id": "i03d5e8",
+   "name": "Mount of Olives",
+   "credit": "xiquinhosilva",
+   "url": "https://commons.wikimedia.org/wiki/File:121296-Jerusalem-Mount-of-Olives_(27524566831).jpg",
+   "licence": "CC-BY-2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+   "id": "i35a209",
+   "name": "Jordan River",
+   "credit": "Bill Rice",
+   "url": "https://commons.wikimedia.org/wiki/File:Jordan_River_(5418351509).jpg",
+   "licence": "CC-BY-2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  {
+   "id": "ibd7041",
+   "name": "River Jordan",
+   "credit": "Davide Mauro",
+   "url": "https://commons.wikimedia.org/wiki/File:Al-Maghtas_07.jpg",
+   "licence": "CC-BY-SA-4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "id": "i74a224",
+   "name": "Jericho Valley",
+   "credit": "Uuuxxxyyyzzz",
+   "url": "https://commons.wikimedia.org/wiki/File:Jerycho_widok_z_Gory_Kuszenia_(2).jpg",
+   "licence": "CC-BY-SA-4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+ ],
+ "verses": [
+  {
+   "book": 19,
+   "chapter": 23,
+   "verse": 2,
+   "photos": [
+    "0",
+    "i45ab11",
+    "i441854"
+   ]
+  },
+  {
+   "book": 40,
+   "chapter": 4,
+   "verse": 19,
+   "photos": [
+    "11",
+    "0",
+    "i45ab11"
+   ]
+  },
+  {
+   "book": 19,
+   "chapter": 121,
+   "verse": 1,
+   "photos": [
+    "i039d12",
+    "i2be58f",
+    "i047ce9"
+   ]
+  },
+  {
+   "book": 40,
+   "chapter": 5,
+   "verse": 14,
+   "photos": [
+    "i6449a7",
+    "ie64eca",
+    "2"
+   ]
+  },
+  {
+   "book": 19,
+   "chapter": 122,
+   "verse": 6,
+   "photos": [
+    "2",
+    "i6449a7",
+    "idee309"
+   ]
+  },
+  {
+   "book": 41,
+   "chapter": 1,
+   "verse": 11,
+   "photos": [
+    "i35a209",
+    "1",
+    "ibd7041"
+   ]
+  },
+  {
+   "book": 19,
+   "chapter": 133,
+   "verse": 3,
+   "photos": [
+    "i2be58f",
+    "i6449a7",
+    "2"
+   ]
+  },
+  {
+   "book": 43,
+   "chapter": 8,
+   "verse": 12,
+   "photos": [
+    "i03d5e8",
+    "2",
+    "i6449a7"
+   ]
+  },
+  {
+   "book": 40,
+   "chapter": 28,
+   "verse": 20,
+   "photos": [
+    "i039d12",
+    "0",
+    "i441854"
+   ]
+  },
+  {
+   "book": 19,
+   "chapter": 46,
+   "verse": 10,
+   "photos": [
+    "i45ab11",
+    "0",
+    "16"
+   ]
+  },
+  {
+   "book": 42,
+   "chapter": 19,
+   "verse": 10,
+   "photos": [
+    "17",
+    "i74a224",
+    "i799e22"
+   ]
+  },
+  {
+   "book": 43,
+   "chapter": 7,
+   "verse": 38,
+   "photos": [
+    "15",
+    "i35a209",
+    "ibd7041"
+   ]
+  },
+  {
+   "book": 41,
+   "chapter": 4,
+   "verse": 39,
+   "photos": [
+    "0",
+    "i441854",
+    "11"
+   ]
+  },
+  {
+   "book": 40,
+   "chapter": 6,
+   "verse": 26,
+   "photos": [
+    "i039d12",
+    "0",
+    "i047ce9"
+   ]
+  }
+ ]
+}

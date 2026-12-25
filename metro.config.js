@@ -1,7 +1,7 @@
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
-config.resolver.assetExts.push('sqlite', 'db', 'wasm');
+config.resolver.assetExts.push('sqlite', 'db', 'wasm', 'dat');
 // Browser profiles contain short-lived directories that can disappear mid-watch.
 const existingBlockList = config.resolver.blockList;
 config.resolver.blockList = [

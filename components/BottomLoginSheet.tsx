@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 // components/BottomLoginSheet.tsx
 import Colors from '@/constants/Colors';
 import { defaultStyles } from '@/constants/Styles';
@@ -6,12 +7,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { makeRedirectUri } from 'expo-auth-session';
 import { Link, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 WebBrowser.maybeCompleteAuthSession();
 
 const BottomLoginSheet = () => {
+  useTheme();
   const { bottom } = useSafeAreaInsets();
   const router = useRouter();
 
@@ -95,7 +97,7 @@ const BottomLoginSheet = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   container: {
     position: 'absolute',
     bottom: 0,

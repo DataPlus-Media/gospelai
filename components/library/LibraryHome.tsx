@@ -1,12 +1,14 @@
+import { themedPalette, themedStyles, useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Linking, Modal, Pressable, ScrollView,
-  StyleSheet, Text, TextInput, View,
+  ActivityIndicator, FlatList, Image, Linking, Modal, Pressable, ScrollView,
+  Text, TextInput, View,
 } from 'react-native';
 import { LIBRARY_AUTHORS, LIBRARY_WORKS } from '@/constants/libraryWorks';
+import { AUTHOR_PORTRAITS, AUTHOR_BIOS, AUTHOR_PHOTO_CREDITS, AUTHOR_LINKS } from '@/constants/authorDetails';
 import { getLibraryPosition, installedWorks, removeWork, searchLibrary, workNotices, workAvailability } from '@/utils/library';
 import { readerFriendlySourceNotice } from '@/utils/insight';
 import type { InstalledWork, LibraryHit, LibraryWork } from '@/utils/libraryTypes';
@@ -18,7 +20,7 @@ import Colors from '@/constants/Colors';
 import { spacing } from '@/constants/DesignTokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const C = { ink: Colors.text, muted: Colors.textMuted, gold: Colors.coral, green: Colors.coral, panel: Colors.surface, line: Colors.border };
+const C = themedPalette({ ink: Colors.text, muted: Colors.textMuted, gold: Colors.coral, green: Colors.coral, panel: Colors.surface, line: Colors.border });
 type DownloadProgress = { phase: 'downloading' | 'installing'; fraction: number | null; received: number; total: number };
 type LibraryListItem = { type: 'hit'; hit: LibraryHit } | { type: 'work'; work: LibraryWork };
 
@@ -33,9 +35,11 @@ export default function LibraryHome({
   params: { work?: string; section?: string; paragraph?: string; book?: string; chapter?: string; verse?: string; jump?: string };
   setParams: (params: Record<string, string | undefined>) => void;
 }) {
+  useTheme();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [author, setAuthor] = useState<string>('All authors');
+  const [profileAuthor, setProfileAuthor] = useState<string | null>(null);
   const [selectedTitleId, setSelectedTitleId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [installed, setInstalled] = useState<InstalledWork[]>([]);
@@ -80,6 +84,7 @@ export default function LibraryHome({
 
   const selectAuthor = (name: string) => {
     setAuthor(name);
+    setProfileAuthor(name === 'All authors' ? null : name);
     if (selectedTitle && name !== 'All authors' && selectedTitle.author !== name) {
       setSelectedTitleId(null);
     }
@@ -270,6 +275,13 @@ export default function LibraryHome({
     />;
   }
 
+  const renderAuthorPortrait = (name: string, size: number, borderRadius = 99) => {
+    const portrait = AUTHOR_PORTRAITS[name];
+    return portrait
+      ? <Image source={portrait} accessibilityLabel={`Portrait of ${name}`} style={{ width: size, height: size, borderRadius, backgroundColor: Colors.surfaceRaised }} />
+      : <View style={{ width: size, height: size, borderRadius, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.plum }}><Text style={styles.portraitInitial}>{name.split(' ').map(part => part[0]).join('')}</Text></View>;
+  };
+
   return (
     <View style={styles.screen}>
       <FlatList
@@ -286,9 +298,37 @@ export default function LibraryHome({
             <View style={styles.localBanner}><Ionicons name="phone-portrait-outline" size={16} color={C.green} /><Text style={styles.localText}>Guest access · downloads and reading progress stay on this device.</Text></View>
             <View style={styles.searchBox}><Ionicons name="search-outline" size={18} color="#92929B" /><TextInput value={query} onChangeText={setQuery} placeholder="Search downloaded text" placeholderTextColor="#777780" style={styles.searchInput} returnKeyType="search" accessibilityLabel="Search downloaded library text" />{query ? <Pressable onPress={() => setQuery('')} accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color="#85858E" /></Pressable> : null}</View>
             <Text style={styles.scope}>Search downloaded text by author or title.</Text>
+            <Text style={styles.scopeLabel}>AUTHORS</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.authorList}>
-              {['All authors', ...LIBRARY_AUTHORS].map(name => <Pressable key={name} onPress={() => selectAuthor(name)} style={[styles.authorChip, author === name && styles.authorChipActive]}><Text style={[styles.authorChipText, author === name && styles.authorChipTextActive]}>{name}</Text></Pressable>)}
+              <Pressable onPress={() => selectAuthor('All authors')} style={[styles.authorChip, styles.allAuthorsChip, author === 'All authors' && styles.authorChipActive]} accessibilityRole="button" accessibilityState={{ selected: author === 'All authors' }}>
+                <View style={styles.allAuthorsMark}><Ionicons name="people-outline" size={17} color={author === 'All authors' ? Colors.brass : Colors.textMuted} /></View>
+                <Text style={[styles.authorChipText, author === 'All authors' && styles.authorChipTextActive]}>All authors</Text>
+              </Pressable>
+              {LIBRARY_AUTHORS.map(name => <Pressable key={name} onPress={() => selectAuthor(name)} style={[styles.authorChip, styles.authorPortraitChip, author === name && styles.authorChipActive]} accessibilityRole="button" accessibilityState={{ selected: author === name }}>
+                {renderAuthorPortrait(name, 38)}
+                <Text numberOfLines={1} style={[styles.authorChipText, author === name && styles.authorChipTextActive]}>{name}</Text>
+              </Pressable>)}
             </ScrollView>
+            {profileAuthor ? (
+              <View style={styles.authorProfile}>
+                <View style={styles.profileTop}>
+                  {renderAuthorPortrait(profileAuthor, 88, 24)}
+                  <View style={styles.profileHeading}>
+                    <Text style={styles.profileKicker}>SELECTED AUTHOR</Text>
+                    <Text style={styles.profileName}>{profileAuthor}</Text>
+                    {(AUTHOR_LINKS[profileAuthor] || []).map(([title, url]) => <Pressable key={url} accessibilityRole="link" onPress={() => void Linking.openURL(url).catch(() => setPageError('Couldn’t open this online reading.'))} style={{ paddingVertical: 10 }}><Text style={{ color: C.green }}>{title} ↗</Text></Pressable>)}
+                  </View>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Show all authors" onPress={() => selectAuthor('All authors')} style={styles.profileClose}>
+                    <Ionicons name="close" size={17} color={Colors.textMuted} />
+                  </Pressable>
+                </View>
+                <Text style={styles.profileBio}>{AUTHOR_BIOS[profileAuthor]}</Text>
+                <Pressable accessibilityRole="link" accessibilityLabel={`Portrait source: ${AUTHOR_PHOTO_CREDITS[profileAuthor].filename} on Wikimedia Commons`} onPress={() => void Linking.openURL(AUTHOR_PHOTO_CREDITS[profileAuthor].url)} style={styles.photoCreditLink}>
+                  <Ionicons name="open-outline" size={12} color={Colors.textMuted} />
+                  <Text style={styles.photoCredit}>Portrait: {AUTHOR_PHOTO_CREDITS[profileAuthor].filename} · Wikimedia Commons</Text>
+                </Pressable>
+              </View>
+            ) : null}
             <Text style={styles.scopeLabel}>TITLE SCOPE</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.authorList}>
               <Pressable accessibilityRole="button" accessibilityLabel="Search all titles by selected author" onPress={() => setSelectedTitleId(null)} style={[styles.authorChip, !selectedTitleId && styles.authorChipActive]}>
@@ -300,7 +340,7 @@ export default function LibraryHome({
             </ScrollView>
             {readerError ? <View style={styles.errorPanel}><Text style={styles.errorText}>{readerError}</Text><Pressable onPress={() => setReaderError(null)}><Text style={styles.linkText}>Dismiss</Text></Pressable></View> : null}
             {pageError ? <View style={styles.errorPanel}><Text style={styles.errorText}>{pageError}</Text><Pressable onPress={() => void refreshInstalled()}><Text style={styles.linkText}>Retry</Text></Pressable></View> : null}
-            {query.trim() ? <View style={styles.resultsHead}><Text style={styles.sectionHeading}>SEARCH RESULTS</Text>{loading ? <ActivityIndicator color={C.green} /> : <Text style={styles.resultCount}>{hits.length} found</Text>}</View> : <Text style={styles.sectionHeading}>BROWSE WORKS</Text>}
+            {query.trim() ? <View style={styles.resultsHead}><Text style={styles.sectionHeading}>SEARCH RESULTS</Text>{loading ? <ActivityIndicator color={C.green} /> : <Text style={styles.resultCount}>{hits.length} found</Text>}</View> : <Text style={styles.sectionHeading}>{profileAuthor ? `WORKS BY ${profileAuthor.toUpperCase()}` : 'BROWSE WORKS'}</Text>}
           </View>
         }
         renderItem={({ item }) => {
@@ -330,7 +370,7 @@ export default function LibraryHome({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   screen: { flex: 1, backgroundColor: Colors.background },
   content: { width: '100%', maxWidth: 980, alignSelf: 'center', paddingTop: 17, paddingBottom: 38, paddingHorizontal: 16, flexGrow: 1 },
   header: { paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -344,9 +384,22 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, paddingVertical: 9, color: C.ink, fontSize: 14 },
   scope: { color: '#777780', fontSize: 10, marginTop: 7, marginBottom: 11, paddingHorizontal: 2 },
   scopeLabel: { color: Colors.coral, fontSize: 9, fontWeight: '800', letterSpacing: 1.1, marginBottom: 7, marginLeft: 2 },
-  authorList: { gap: 7, paddingBottom: 18 },
+  authorList: { gap: 9, paddingBottom: 17 },
   authorChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 18, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   authorChipActive: { backgroundColor: Colors.plum, borderColor: Colors.borderStrong }, authorChipText: { color: Colors.textMuted, fontSize: 11, fontWeight: '600' }, authorChipTextActive: { color: C.gold },
+  allAuthorsChip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 15 },
+  allAuthorsMark: { width: 35, height: 35, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surfaceRaised },
+  authorPortraitChip: { alignItems: 'center', gap: 6, minWidth: 100, paddingHorizontal: 9, paddingVertical: 8, borderRadius: 16 },
+  portraitInitial: { color: Colors.brass, fontSize: 12, fontWeight: '800' },
+  authorProfile: { padding: 15, marginTop: -5, marginBottom: 15, backgroundColor: Colors.surface, borderRadius: 19, borderWidth: 1, borderColor: Colors.borderStrong },
+  profileTop: { flexDirection: 'row', alignItems: 'center', gap: 13 },
+  profileHeading: { flex: 1 },
+  profileKicker: { color: Colors.coral, fontSize: 8, fontWeight: '800', letterSpacing: 1.2 },
+  profileName: { color: C.ink, fontSize: 21, lineHeight: 26, fontWeight: '700', marginTop: 3 },
+  profileClose: { width: 32, height: 32, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surfaceRaised },
+  profileBio: { color: Colors.scripture, fontSize: 12, lineHeight: 18, marginTop: 13 },
+  photoCredit: { color: Colors.textQuiet, fontSize: 9, lineHeight: 14, marginTop: 8 },
+  photoCreditLink: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8, minHeight: 26 },
   sectionHeading: { color: Colors.coral, fontSize: 9, fontWeight: '800', letterSpacing: 1.35, marginHorizontal: 3, marginBottom: 10 },
   resultsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, resultCount: { color: C.muted, fontSize: 10, paddingBottom: 10 },
   emptyState: { alignItems: 'center', paddingHorizontal: 23, paddingVertical: 28, backgroundColor: Colors.surface, borderRadius: 16, borderWidth: 1, borderColor: Colors.border },

@@ -1,5 +1,7 @@
 // app/(auth)/(drawer)/_layout.tsx
 import Colors from '@/constants/Colors';
+import AppHeader from '@/components/navigation/AppHeader';
+import { useTheme } from '@/utils/theme';
 import CustomDrawerContent from '@/components/navigation/CustomDrawerContent';
 import { MainScreenLayout } from '@/components/navigation/BottomNavigation';
 import { scriptureFontFamily } from '@/constants/DesignTokens';
@@ -11,9 +13,10 @@ import { Drawer } from 'expo-router/drawer';
 import { useWindowDimensions, TouchableOpacity, View, Image, Text, Platform } from 'react-native';
 
 export default function Layout() {
+  useTheme();
   const dimensions = useWindowDimensions();
   const router = useRouter();
-  const drawerWidth = Math.min(dimensions.width * 0.88, 420);
+  const drawerWidth = Math.min(dimensions.width * 0.91, 380);
 
   return (
     // CSS clip prevents focus restoration from scrolling the off-screen drawer
@@ -24,6 +27,7 @@ export default function Layout() {
       screenLayout={MainScreenLayout}
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={({ navigation }) => ({
+        header: () => <AppHeader openMenu={() => navigation.dispatch(DrawerActions.toggleDrawer())} />,
         drawerPosition: 'right',
         headerLeft: () => (
           <TouchableOpacity
@@ -47,8 +51,10 @@ export default function Layout() {
         drawerLabelStyle: { marginLeft: -10, fontWeight: '600' },
         drawerStyle: {
           width: drawerWidth,
-          maxWidth: 420,
-          backgroundColor: palette.background,
+          maxWidth: 380,
+          backgroundColor: palette.panel,
+          borderTopLeftRadius: 23,
+          borderBottomLeftRadius: 23,
           borderLeftWidth: 1,
           borderLeftColor: palette.border,
         },

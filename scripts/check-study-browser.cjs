@@ -5,6 +5,8 @@ const base = process.env.STUDY_TEST_URL || `https://${process.env.REPLIT_DEV_DOM
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/repl/tools/bin/chromium', headless: true, args: ['--no-sandbox'] });
   const context = await browser.newContext({ viewport: { width: 402, height: 874 } });
+  // Exercise the existing KJV-specific drafts/copy assertions with an explicit preference.
+  await context.addInitScript(() => localStorage.setItem('bible.translation.v1', 'KJV'));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.log('PAGE ERROR', e.message); });
@@ -28,11 +30,10 @@ async function main() {
     await page.getByRole('button', { name: new RegExp(`^${name}, [0-9]+ items?$`) }).click();
   };
   const backToSaved = async () => page.getByRole('button', { name: 'Back to Saved', exact: true }).click();
-  await page.goto(base);
-  await page.getByRole('button', { name: 'Start exploring. Continue without an account.', exact: true }).click();
+  await page.goto(`${base}/today`);
   await page.getByText('Continue reading', { exact: true }).waitFor({ timeout: 60000 });
-  console.log('PASS guest welcome -> Today');
-  assert.ok(await page.getByText('Verse of the Day', { exact: true }).count());
+  console.log('PASS direct guest access to Today');
+  await page.getByLabel('Verse of the day', { exact: true }).waitFor();
 
   await go('/bible?ref=John%203%3A16&jump=1');
   await verseButton('John 3:16').click();
@@ -52,17 +53,17 @@ async function main() {
     await page.setViewportSize(viewport);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `Saved overview overflows at ${viewport.width}px`);
     await openSavedCategory('Bookmarks');
-    await page.getByText('John 3:16 · KJV · bookmark', { exact: true }).waitFor();
+    await page.getByText('John 3:16 · bookmark', { exact: true }).waitFor();
     await backToSaved();
   }
   await page.setViewportSize({ width: 402, height: 874 });
   await openSavedCategory('Notes');
   await backToSaved();
   await openSavedCategory('Bookmarks');
-  await page.getByText('John 3:16 · KJV · bookmark', { exact: true }).waitFor();
+  await page.getByText('John 3:16 · bookmark', { exact: true }).waitFor();
   await backToSaved();
   await openSavedCategory('Highlights');
-  await page.getByText('John 3:16 · KJV · highlight', { exact: true }).waitFor();
+  await page.getByText('John 3:16 · highlight', { exact: true }).waitFor();
   await backToSaved();
   await openSavedCategory('Bookmarks');
   await page.getByRole('button', { name: 'Read John 3:16', exact: true }).first().click();
@@ -71,7 +72,8 @@ async function main() {
     const verse = document.querySelector('[aria-label="Open actions for John 3:16"]');
     if (!verse) return false;
     const rect = verse.getBoundingClientRect();
-    return rect.top >= 310 && rect.bottom <= innerHeight;
+    const chapters = document.querySelector('[aria-label="Choose chapter"]');
+    return chapters && rect.top >= chapters.getBoundingClientRect().bottom - 2 && rect.bottom <= innerHeight;
   });
   assert.ok(await verseButton('John 3:16').isVisible());
   console.log('PASS bookmarks + highlights survive reload and open exact verse');
@@ -101,7 +103,7 @@ async function main() {
   await page.getByText('Test explanation: read the surrounding passage.', { exact: true }).waitFor();
   assert.equal(chatRequests, 2);
   console.log('PASS actual verse draft, editable, no auto-focus/send; connection failure and retry (stubbed AI)');
-  await page.getByRole('button', { name: 'GospelAI, return to Today', exact: true }).click();
+  await page.getByRole('button', { name: 'GospelAI home', exact: true }).click();
   await page.getByText('Continue reading', { exact: true }).waitFor();
   console.log('PASS chat header returns Today without loop');
   await go('/notes');
@@ -160,12 +162,14 @@ async function main() {
   assert.equal(await page.getByText('Seven days in the Word', { exact: true }).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'Start plan', exact: true }).count(), 0);
   assert.equal(await page.getByText('Reset plan progress', { exact: true }).count(), 0);
-  console.log('PASS reading position restart persistence; reading plan is absent from Today');
+  await page.getByText('A week in the Word', { exact: true }).waitFor();
+  console.log('PASS reading position restart persistence and reading plan entry');
 
   await go('/bible?ref=John%203%3A16&jump=2');
-  const versionControl = page.getByRole('button', { name: 'Bible version: King James Version, the only available version' });
+  const versionControl = page.getByRole('button', { name: 'Bible version: King James Version' });
   await versionControl.waitFor();
-  assert.equal(await versionControl.isDisabled(), true);
+  assert.equal(await versionControl.isDisabled(), false);
+  await page.getByRole('button', { name: 'Bible text appearance' }).click();
   await page.getByRole('button', { name: 'Increase Bible text size' }).click();
   await page.getByLabel('Bible text size 18').waitFor();
   await page.getByRole('button', { name: 'Choose Bible book. Current book: John' }).click();
@@ -194,7 +198,7 @@ async function main() {
   await matthewDraft.waitFor();
   assert.ok((await matthewDraft.inputValue()).includes('Matthew 10:2 (KJV)'));
   assert.ok((await matthewDraft.inputValue()).includes('James [the son] of Zebedee'));
-  await page.getByRole('button', { name: 'GospelAI, return to Today', exact: true }).click();
+  await page.getByRole('button', { name: 'GospelAI home', exact: true }).click();
   await page.getByText('Continue reading', { exact: true }).waitFor();
   await go('/bible?ref=Matthew%2010%3A2&jump=3');
   await verseButton('Matthew 10:2').click();
@@ -210,11 +214,11 @@ async function main() {
   await verseButton('Matthew 10:2').waitFor();
   await go('/saved');
   await openSavedCategory('Bookmarks');
-  await page.getByText('Matthew 10:2 · KJV · bookmark', { exact: true }).waitFor();
+  await page.getByText('Matthew 10:2 · bookmark', { exact: true }).waitFor();
   await backToSaved();
   await openSavedCategory('Highlights');
   await chooseBook('Highlights book filter: Romans', 'All books');
-  await page.getByText('Matthew 10:2 · KJV · highlight', { exact: true }).waitFor();
+  await page.getByText('Matthew 10:2 · highlight', { exact: true }).waitFor();
   console.log('PASS Matthew 10:2 stays canonical through book/chapter choice, bookmark, highlight, Authors insight, chat, copy, and note');
 
   assert.deepEqual(errors, []);

@@ -5,6 +5,8 @@ import type { LibraryWork, PassageMatch } from '@/utils/libraryTypes';
 import type { LoadedSource } from './PassageTypes';
 import { C, styles } from './PassageStyles';
 import { readerFriendlySourceNotice } from '@/utils/insight';
+import HighlightText from '@/components/HighlightText';
+import { highlightBook } from '@/utils/highlights';
 
 export default function PassageSourceReading({
   work,
@@ -47,7 +49,7 @@ export default function PassageSourceReading({
         <Text style={styles.paragraphCount}>{loaded.content.paragraphs.length} {loaded.content.paragraphs.length === 1 ? 'paragraph' : 'paragraphs'}</Text>
       </View>
       {loaded.content.paragraphs.map((paragraph, index) => (
-        <Text selectable key={`${paragraph.paragraph}:${index}`} style={styles.fullParagraph}>{paragraph.text}</Text>
+        <HighlightText key={`${paragraph.paragraph}:${index}`} style={styles.fullParagraph} item={{ id: `author:${work.id}:${row.id}:${paragraph.paragraph}`, text: paragraph.text, reference: `${work.author} · ${work.title} · ${row.title} · paragraph ${index + 1}`, book: highlightBook(row.title), work: work.id, section: row.id, paragraph: paragraph.paragraph }} />
       ))}
       <Pressable
         accessibilityRole="button"

@@ -1,7 +1,7 @@
-import { StyleSheet } from 'react-native';
+import { themedPalette, themedStyles } from '@/utils/theme';
 import Colors from '@/constants/Colors';
 
-export const C = {
+export const C = themedPalette({
   background: Colors.background,
   panel: Colors.surface,
   panelRaised: Colors.surfaceRaised,
@@ -13,9 +13,9 @@ export const C = {
   green: Colors.coral,
   line: Colors.border,
   red: Colors.coralSoft,
-};
+});
 
-export const styles = StyleSheet.create({
+export const styles = themedStyles({
   screen: { flex: 1, backgroundColor: C.background },
   content: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 40, flexGrow: 1, maxWidth: 980, width: '100%', alignSelf: 'center' },
   topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 15 },
@@ -38,6 +38,34 @@ export const styles = StyleSheet.create({
   sectionTitle: { color: C.ink, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.35, marginTop: 3 },
   count: { color: C.muted, fontSize: 10, paddingBottom: 3, maxWidth: 78, textAlign: 'right', marginLeft: 8 },
   intro: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 13, maxWidth: 620 },
+  authorBrowse: { padding: 13, marginBottom: 15, borderRadius: 16, backgroundColor: Colors.surfaceSubtle, borderWidth: 1, borderColor: C.line },
+  authorBrowseHeading: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  authorBrowseTitle: { color: C.ink, fontSize: 16, lineHeight: 21, fontWeight: '700', marginTop: 3 },
+  clearAuthor: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 9 },
+  clearAuthorText: { color: C.green, fontSize: 10, fontWeight: '700' },
+  authorBrowseList: { gap: 8, paddingTop: 11, paddingBottom: 2 },
+  authorBrowseCard: { width: 122, minHeight: 130, alignItems: 'center', justifyContent: 'center', padding: 10, borderRadius: 14, borderWidth: 1, borderColor: C.line, backgroundColor: Colors.surface },
+  authorBrowseCardActive: { borderColor: Colors.borderStrong, backgroundColor: Colors.coralTint },
+  authorBrowseCardQuiet: { opacity: 0.66 },
+  authorBrowsePortrait: { width: 54, height: 54, borderRadius: 18, backgroundColor: Colors.surfaceRaised },
+  authorBrowseName: { maxWidth: '100%', color: C.ink, fontSize: 10, fontWeight: '700', marginTop: 7 },
+  authorBrowseNameActive: { color: Colors.brass },
+  authorBrowseCount: { color: C.muted, fontSize: 8, marginTop: 3 },
+  authorDetail: { padding: 14, marginTop: -5, marginBottom: 15, borderRadius: 16, borderWidth: 1, borderColor: Colors.borderStrong, backgroundColor: Colors.surface },
+  authorDetailTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  authorDetailPortrait: { width: 76, height: 76, borderRadius: 21, backgroundColor: Colors.surfaceRaised },
+  authorDetailIdentity: { flex: 1 },
+  authorDetailEyebrow: { color: Colors.coral, fontSize: 8, fontWeight: '800', letterSpacing: 1.1 },
+  authorDetailName: { color: C.ink, fontSize: 19, lineHeight: 24, fontWeight: '700', marginTop: 3 },
+  authorDetailCount: { color: C.muted, fontSize: 9, marginTop: 4 },
+  authorDetailBio: { color: Colors.scripture, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  authorPhotoCredit: { color: C.faint, fontSize: 8, lineHeight: 13, marginTop: 7 },
+  authorPhotoCreditLink: { minHeight: 25, flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
+  authorDetailLabel: { color: Colors.coral, fontSize: 8, fontWeight: '800', letterSpacing: 1.1, marginTop: 13, marginBottom: 4 },
+  authorWorkLink: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 8 },
+  authorWorkCopy: { flex: 1 },
+  authorWorkTitle: { color: C.ink, fontSize: 10, lineHeight: 14, fontWeight: '700' },
+  authorWorkKind: { color: C.muted, fontSize: 7, fontWeight: '700', letterSpacing: 0.9, marginTop: 3 },
   modeTabs: { flexDirection: 'row', gap: 7, marginBottom: 21 },
   modeTab: { flex: 1, minHeight: 39, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.brassBorder, backgroundColor: Colors.surfaceSubtle, borderRadius: 20 },
   modeTabActive: { backgroundColor: C.green, borderColor: C.green },
@@ -50,7 +78,9 @@ export const styles = StyleSheet.create({
   sourceCard: { padding: 14, borderRadius: 16, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, marginBottom: 10 },
   sourceCardSelected: { borderColor: Colors.borderStrong, backgroundColor: Colors.coralTint },
   sourceCardHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 9 },
-  sourceIdentity: { flex: 1, minHeight: 40, justifyContent: 'center' },
+  sourceIdentity: { flex: 1, minHeight: 46, justifyContent: 'center' },
+  sourceAuthorLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  sourcePortrait: { width: 31, height: 31, borderRadius: 10, backgroundColor: Colors.surfaceRaised },
   expandChevron: { width: 32, height: 36, alignItems: 'center', justifyContent: 'center', marginTop: -3, marginRight: -5 },
   authorName: { color: C.ink, fontSize: 19, lineHeight: 25, fontWeight: '700', letterSpacing: -0.2 },
   workTitle: { color: C.gold, fontSize: 11, lineHeight: 17, marginTop: 3 },

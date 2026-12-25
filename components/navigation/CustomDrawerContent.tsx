@@ -1,4 +1,5 @@
 import { getChats, renameChat } from '@/utils/Database';
+import { useTheme } from '@/utils/theme';
 import type { Chat } from '@/utils/Interfaces';
 import UserAvatar from '@/components/UserAvatar';
 import { useAuth, useUser } from '@clerk/clerk-expo';
@@ -44,6 +45,7 @@ const navGroups = [
 ];
 
 export default function CustomDrawerContent(props: any) {
+  useTheme();
   const { bottom, top } = useSafeAreaInsets();
   const db = useSQLiteContext();
   const router = useRouter();
@@ -210,7 +212,7 @@ export default function CustomDrawerContent(props: any) {
           </View>
           <View style={styles.brandCopy}>
             <Text style={styles.brandName}>GospelAI</Text>
-            <Text style={styles.brandTagline}>SCRIPTURE · REFLECTION · WISDOM</Text>
+            <Text style={styles.brandTagline}>Good news with amazing insights</Text>
           </View>
         </Pressable>
         <View style={styles.brandRule}>
@@ -218,6 +220,7 @@ export default function CustomDrawerContent(props: any) {
           <Ionicons name="sparkles" size={11} color={palette.gold} />
           <View style={styles.ruleLine} />
         </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close menu" onPress={() => props.navigation.dispatch(DrawerActions.closeDrawer())} style={{ position: 'absolute', right: 10, top: 7, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="close-outline" size={24} color={palette.text} /></Pressable>
       </View>
 
       <DrawerContentScrollView
@@ -226,51 +229,17 @@ export default function CustomDrawerContent(props: any) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {navGroups.map((group) => (
-          <View key={group.title} style={styles.navGroup}>
-            <Text style={styles.groupLabel}>{group.title}</Text>
-            {group.routes.map((item) => {
-              const route = props.state.routes.find((r: any) => r.name === item.name);
-              const descriptor = route ? props.descriptors[route.key] : undefined;
-              const selected = activeRoute === item.name;
-              if (!route || descriptor?.options?.drawerItemStyle?.display === 'none') return null;
-              return (
-                <Pressable
-                  key={item.name}
-                  onPress={() => navigateToRoute(item.name, route.key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.label}
-                  accessibilityState={{ selected }}
-                  {...(Platform.OS === 'web' ? { 'aria-current': selected ? 'page' : undefined } : {})}
-                  style={({ pressed }) => [
-                    styles.navItem,
-                    selected && styles.navItemSelected,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  {selected && <View style={styles.selectedRail} />}
-                  {'artwork' in item && item.artwork ? (
-                    <Image source={require('@/assets/images/bible.png')} style={styles.navArtwork} />
-                  ) : (
-                    <View style={[styles.iconTile, selected && styles.iconTileSelected]}>
-                      <Ionicons
-                        name={item.icon}
-                        size={19}
-                        color={selected ? palette.gold : palette.muted}
-                      />
-                    </View>
-                  )}
-                  <Text style={[styles.navLabel, selected && styles.navLabelSelected]}>{item.label}</Text>
-                  {selected && <Ionicons name="chevron-forward" size={16} color={palette.gold} />}
-                </Pressable>
-              );
-            })}
-          </View>
-        ))}
-
+        <Pressable accessibilityRole="button" accessibilityLabel="Support GospelAI" accessibilityState={{ selected: activeRoute === 'support' }} {...(Platform.OS === 'web' ? { 'aria-current': activeRoute === 'support' ? 'page' : undefined } : {})} onPress={() => {
+          const route = props.state.routes.find((item: any) => item.name === 'support');
+          if (route) navigateToRoute('support', route.key);
+        }} style={styles.navItem}>
+          <Ionicons name="heart-outline" size={22} color={palette.text} />
+          <Text style={styles.navLabelSelected}>Support GospelAI</Text>
+          <Ionicons name="chevron-forward" size={17} color={palette.muted} />
+        </Pressable>
         <View style={[styles.navGroup, styles.conversationsGroup]}>
           <View style={styles.sectionHeading}>
-            <Text style={styles.groupLabel}>CONVERSATIONS</Text>
+            <Text style={styles.groupLabel}>Previous questions</Text>
             <Pressable
               onPress={openNewChat}
               accessibilityRole="button"
@@ -363,8 +332,24 @@ export default function CustomDrawerContent(props: any) {
           )}
         </View>
 
+        {navGroups.map(group => <View key={group.title} style={styles.navGroup}>
+          <Text style={styles.groupLabel}>{group.title}</Text>
+          {group.routes.map(item => {
+            const route = props.state.routes.find((candidate: any) => candidate.name === item.name);
+            if (!route) return null;
+            const selected = activeRoute === item.name;
+            return <Pressable key={item.name} onPress={() => navigateToRoute(item.name, route.key)} accessibilityRole="button" accessibilityLabel={item.label} accessibilityState={{ selected }} {...(Platform.OS === 'web' ? { 'aria-current': selected ? 'page' : undefined } : {})} style={({ pressed }) => [styles.navItem, selected && styles.navItemSelected, pressed && styles.pressed]}>
+              <Ionicons name={item.icon} size={22} color={selected ? palette.gold : palette.muted} />
+              <Text style={[styles.navLabel, selected && styles.navLabelSelected]}>{item.label}</Text>
+            </Pressable>;
+          })}
+        </View>)}
         <View style={styles.navGroup}>
           <Text style={styles.groupLabel}>MORE</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => { router.push('/(auth)/(modal)/settings'); props.navigation.dispatch(DrawerActions.closeDrawer()); }} style={styles.navItem}>
+            <View style={styles.iconTile}><Ionicons name="settings-outline" size={19} color={palette.muted} /></View>
+            <Text style={styles.navLabel}>Settings</Text>
+          </Pressable>
           <Pressable
             onPress={openWelcomePage}
             accessibilityRole="button"
@@ -385,30 +370,6 @@ export default function CustomDrawerContent(props: any) {
               Home page
             </Text>
           </Pressable>
-          {(() => {
-            const route = props.state.routes.find((r: any) => r.name === 'support');
-            if (!route) return null;
-            return (
-              <Pressable
-                onPress={() => navigateToRoute('support', route.key)}
-                accessibilityRole="button"
-              accessibilityLabel="Support GospelAI"
-                accessibilityState={{ selected: activeRoute === 'support' }}
-                {...(Platform.OS === 'web' ? { 'aria-current': activeRoute === 'support' ? 'page' : undefined } : {})}
-                style={({ pressed }) => [
-                  styles.navItem,
-                  activeRoute === 'support' && styles.navItemSelected,
-                  pressed && styles.pressed,
-                ]}
-              >
-                {activeRoute === 'support' && <View style={styles.selectedRail} />}
-                <View style={styles.iconTile}>
-                  <Ionicons name="heart-outline" size={19} color={palette.muted} />
-                </View>
-                <Text style={styles.navLabel}>Support GospelAI</Text>
-              </Pressable>
-            );
-          })()}
         </View>
       </DrawerContentScrollView>
 
@@ -467,7 +428,7 @@ export default function CustomDrawerContent(props: any) {
                 }}
               >
                 <Text style={styles.createText}>Create account</Text>
-                <Ionicons name="arrow-forward" size={15} color={palette.text} />
+                <Ionicons name="arrow-forward" size={15} color={palette.background} />
               </TouchableOpacity>
             </View>
           </View>

@@ -1,3 +1,4 @@
+import { themedPalette, themedStyles, useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, type ViewToken } from 'react-native';
@@ -9,9 +10,11 @@ import Colors from '@/constants/Colors';
 import { scriptureFontFamily, spacing } from '@/constants/DesignTokens';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import HighlightText from '@/components/HighlightText';
+import { highlightBook } from '@/utils/highlights';
 type ParagraphRow = { paragraph: number; text: string };
 type ReaderContent = { title: string; source_url: string; attribution: string; paragraphs: ParagraphRow[] };
-const C = { paper: Colors.background, panel: Colors.surface, ink: Colors.text, muted: Colors.textMuted, gold: Colors.coral, line: Colors.border, green: Colors.coral };
+const C = themedPalette({ paper: Colors.background, panel: Colors.surface, ink: Colors.text, muted: Colors.textMuted, gold: Colors.coral, line: Colors.border, green: Colors.coral });
 
 function clampParagraph(value: number | undefined, count: number) {
   if (value === undefined || !Number.isFinite(value)) return 0;
@@ -25,6 +28,7 @@ export default function LibraryReader({
   appDb: SQLiteDatabase; work: LibraryWork; initialSection?: string; initialParagraph?: number;
   onClose: () => void; onPersistError: (message: string | null) => void;
 }) {
+  useTheme();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const list = useRef<FlatList<ParagraphRow>>(null);
@@ -249,7 +253,7 @@ export default function LibraryReader({
                 setNoteStatus(null);
               }} style={[styles.paragraph, index === visibleParagraph && styles.activeParagraph]}>
                 <Text style={styles.paragraphNo}>{String(index + 1).padStart(2, '0')}</Text>
-                <Text selectable style={styles.paragraphText}>{item.text}</Text>
+                <HighlightText style={styles.paragraphText} item={{ id: `author:${work.id}:${current?.id}:${item.paragraph}`, text: item.text, reference: `${work.author} · ${work.title} · ${current?.title} · paragraph ${index + 1}`, book: highlightBook(current?.title || ''), work: work.id, section: current?.id, paragraph: item.paragraph }} />
               </Pressable>
             )}
           />
@@ -272,7 +276,7 @@ export default function LibraryReader({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   screen: { flex: 1, backgroundColor: C.paper },
   readerHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.line },
   back: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: C.panel },

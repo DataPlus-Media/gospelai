@@ -38,7 +38,7 @@ async function main() {
     const morning = source('spurgeon-morning-evening');
     const morningWork = catalog.LIBRARY_WORKS.find(item => item.id === 'spurgeon-morning-evening');
     assert.equal(morningWork.appAccessBlocker, 'This work is currently unavailable for reading in the app.');
-    assert.match(morningWork.rights, /Public Domain/);
+    assert.match(morningWork.rights, /free to copy and share/);
     assert.equal(morningWork.blocker, undefined, 'the product lock is not a legal rights blocker');
     assert.equal(catalog.LIBRARY_WORKS.find(item => item.id === 'spurgeon-expositions').appAccessBlocker, undefined);
     assert.equal(henry.sections.filter(s => s.scripture).length, 1189);

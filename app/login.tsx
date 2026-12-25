@@ -1,3 +1,4 @@
+import { themedStyles, useTheme } from '@/utils/theme';
 // login.tsx
 
 import { defaultStyles } from '@/constants/Styles';
@@ -55,6 +56,7 @@ type PendingChallenge =
   | { kind: 'signUpFields'; resource: SignUpResource; fields: string[] };
 
 const Page = () => {
+  useTheme();
   const { type, provider } = useLocalSearchParams<{ type?: string; provider?: string }>();
   const isLogin = type === 'login';
   const router = useRouter();
@@ -804,7 +806,7 @@ const Page = () => {
                 accessibilityRole="button"
                 accessibilityLabel="Continue with Apple"
               >
-                <Ionicons name="logo-apple" size={19} color="#F4F1E8" />
+                <Ionicons name="logo-apple" size={19} color={Colors.text} />
                 <Text style={styles.oauthButtonText}>Apple</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -901,7 +903,7 @@ const Page = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   disabled: { opacity: 0.45 },
   container: {
     flex: 1,

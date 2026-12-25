@@ -1,4 +1,6 @@
-export default {
+import { themeColor } from '@/utils/theme';
+
+const legacy = {
   // GospelAI · deep ocean night palette
   primary: '#4C9AAA',
   coral: '#8FD7E5', // Retain the legacy key while moving all accents to ocean blue.
@@ -42,3 +44,6 @@ export default {
   textQuiet: '#8AA2A9',
   scripture: '#E4EFED',
 };
+export default new Proxy(legacy, {
+  get(target, key: keyof typeof legacy) { return themeColor(target[key]); },
+});

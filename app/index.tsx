@@ -1,4 +1,5 @@
 import { useAuth } from '@clerk/clerk-expo';
+import { useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import {
@@ -55,6 +56,7 @@ export default function Index() {
 }
 
 export function NativeWelcome() {
+  useTheme();
   const { bottom, left, right, top } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const router = useRouter();

@@ -1,4 +1,5 @@
-const TodayTheme = {
+import { themeColor } from '@/utils/theme';
+const legacy = {
   background: '#0B1719',
   surface: '#152629',
   surfaceRaised: '#1A3033',
@@ -17,4 +18,4 @@ const TodayTheme = {
   errorText: '#E8C4BE',
 } as const;
 
-export default TodayTheme;
+export default new Proxy(legacy, { get(target, key: keyof typeof legacy) { return themeColor(target[key]); } });

@@ -1,17 +1,18 @@
+import { themedPalette, themedStyles, useTheme } from '@/utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { LibraryWork } from '@/utils/libraryTypes';
 import Colors from '@/constants/Colors';
 
-const palette = {
+const palette = themedPalette({
   ink: Colors.text,
   muted: Colors.textMuted,
   gold: Colors.coral,
   green: Colors.coral,
   panel: Colors.surface,
   line: Colors.border,
-};
+});
 
 export default function LibraryWorkCard({
   work,
@@ -22,6 +23,7 @@ export default function LibraryWorkCard({
   installed: boolean;
   onPress: () => void;
 }) {
+  useTheme();
   const locked = !!(work.blocker || work.appAccessBlocker);
   return (
     <Pressable
@@ -54,7 +56,7 @@ export default function LibraryWorkCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 84, backgroundColor: palette.panel, borderWidth: 1, borderColor: palette.line, borderRadius: 16 },
   index: { height: 42, width: 42, borderRadius: 13, backgroundColor: Colors.plum, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },

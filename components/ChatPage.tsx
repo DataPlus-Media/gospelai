@@ -1,5 +1,6 @@
 // components/ChatPage.tsx
 import ChatMessage from '@/components/ChatMessage';
+import { themedStyles, useTheme } from '@/utils/theme';
 import HeaderDropDown from '@/components/HeaderDropDown';
 import MessageIdeas from '@/components/MessageIdeas';
 import MessageInput from '@/components/MessageInput';
@@ -15,7 +16,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import Colors from '@/constants/Colors';
 import Constants from 'expo-constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ---- call your own backend (no client key) ----
@@ -68,6 +69,7 @@ async function askServerChat(message: string, history: ChatTurn[]) {
 }
 
 const ChatPage = () => {
+  useTheme();
   const db = useSQLiteContext();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -183,7 +185,7 @@ const ChatPage = () => {
   };
 
   return (
-    <View style={[defaultStyles.pageContainer, Platform.OS === 'web' && styles.webScreen]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 82 : 0} style={[defaultStyles.pageContainer, Platform.OS === 'web' && styles.webScreen]}>
       <Stack.Screen
         options={{
           headerTitle: () => (
@@ -238,6 +240,7 @@ const ChatPage = () => {
         ) : (
           <FlashList<Message>
             data={messages}
+            maintainVisibleContentPosition={{ autoscrollToBottomThreshold: 0.2, startRenderingFromBottom: true, animateAutoScrollToBottom: false }}
             renderItem={({ item, index }: ListRenderItemInfo<Message>) => (
               <ChatMessage
                 {...item}
@@ -253,15 +256,14 @@ const ChatPage = () => {
             {...({ estimatedItemSize: 400 } as any)}
             contentContainerStyle={Platform.OS === 'web'
               ? styles.webMessageListContent
-              : { width: '100%', maxWidth: 960, alignSelf: 'center', paddingTop: 30, paddingBottom: Math.max(200, insets.bottom + 160) }}
+              : { width: '100%', maxWidth: 960, alignSelf: 'center', paddingTop: 24, paddingBottom: 24 }}
             keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={70}
+      <View
         style={Platform.OS === 'web' ? styles.webKav : styles.kav}
       >
         {messages.length === 0 && !draft && (
@@ -284,12 +286,12 @@ const ChatPage = () => {
           </View>}
         </View>}
         <MessageInput onShouldSend={getCompletion} onNewChat={handleNewChat} draft={draft} draftId={draftId} disabled={pending || !!failedTurn} />
-      </KeyboardAvoidingView>
-    </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   webScreen: {
     minHeight: 0,
     overflow: 'hidden',
@@ -407,9 +409,7 @@ const styles = StyleSheet.create({
 
   // KeyboardAvoidingView wrapper at the bottom
   kav: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
+    flexShrink: 0,
     width: '100%',
     // slight fade like .composer background
     backgroundColor: 'rgba(0, 0, 0, 0.0)',

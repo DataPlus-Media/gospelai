@@ -8,6 +8,8 @@ import { Platform, TouchableOpacity } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { entryRedirect } from '@/utils/navigation';
 import Colors from '@/constants/Colors';
+import { restoreTheme, useTheme } from '@/utils/theme';
+import { StatusBar } from 'expo-status-bar';
 
 const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -31,6 +33,8 @@ const tokenCache = {
 SplashScreen.preventAutoHideAsync();
 
 const InitialLayout = () => {
+  const { mode } = useTheme();
+  useEffect(() => { void restoreTheme(); }, []);
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
@@ -54,7 +58,7 @@ const InitialLayout = () => {
   }, [isLoaded, isSignedIn, segments, router]);
 
   return (
-    <Stack>
+    <><StatusBar style={mode === 'dark' ? 'light' : 'dark'} /><Stack>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       {Platform.OS === 'web' && <Stack.Screen name="features" options={{ headerShown: false }} />}
       {Platform.OS === 'web' && <Stack.Screen name="ask" options={{ headerShown: false }} />}
@@ -85,7 +89,7 @@ const InitialLayout = () => {
       />
 
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-    </Stack>
+    </Stack></>
   );
 };
 

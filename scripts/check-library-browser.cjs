@@ -31,7 +31,7 @@ async function main() {
     await go('/library');
     await page.getByRole('button', { name: 'Exposition of the Old and New Testaments, by John Gill' }).click();
     await text('EDITION / SOURCE').waitFor();
-    await page.getByText('SermonIndex MyBible module SI-GILL', { exact: false }).waitFor();
+    await page.getByText('SermonIndex digital edition SI-GILL', { exact: false }).waitFor();
     await text('Download for offline use').waitFor();
     await click('Download for offline use');
     await text('Read this work').waitFor({ timeout: 240000 });
@@ -93,6 +93,9 @@ async function main() {
 
     await go('/library');
     await click('Charles Spurgeon');
+    await text('SELECTED AUTHOR').waitFor();
+    await text('WORKS BY CHARLES SPURGEON').waitFor();
+    await text('Portrait: Charles Haddon Spurgeon by Alexander Melville · Wikimedia Commons').waitFor();
     const morningCard = page.getByRole('button', {
       name: 'Morning and Evening, by Charles Spurgeon, downloaded, unavailable', exact: true,
     });
@@ -152,6 +155,7 @@ async function main() {
     await click('Download for offline use');
     await text('Read this work').waitFor({ timeout: 240000 });
     await go('/bible?ref=John%203%3A16&jump=librarytest');
+    await page.getByRole('button', { name: 'Open actions for John 3:16', exact: true }).click();
     await page.getByRole('button', { name: 'Open Authors insight for John 3', exact: true }).click();
     await henryOriginal().scrollIntoViewIfNeeded();
     await henryOriginal().waitFor();
