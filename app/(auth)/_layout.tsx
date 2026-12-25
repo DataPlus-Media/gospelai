@@ -43,9 +43,18 @@ export default function AuthLayout() {
                 onPress={() => router.back()}
                 accessibilityLabel="Close"
                 hitSlop={10}
-                style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 20,
+                  backgroundColor: Colors.surface,
+                  borderWidth: 1,
+                  borderColor: Colors.border,
+                }}
               >
-                <Ionicons name="close-outline" size={25} color={Colors.coral} />
+                <Ionicons name="close-outline" size={22} color={Colors.coral} />
               </TouchableOpacity>
             ),
           }}

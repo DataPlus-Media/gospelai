@@ -32,7 +32,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 WebBrowser.maybeCompleteAuthSession();
 
 export default function SettingsScreen() {
-  useTheme();
+  const { mode } = useTheme();
   const router = useRouter();
   const { isSignedIn, signOut } = useAuth();
   const { user } = useUser();
@@ -71,6 +71,9 @@ export default function SettingsScreen() {
   // Delete account UI state
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteText, setDeleteText] = useState('');
+  const dangerColors = mode === 'light'
+    ? { background: '#fff4f1', border: '#e2b6ad', text: '#8c3f35', button: '#9b4035', buttonText: '#fffaf8' }
+    : { background: '#2a1b1d', border: '#634247', text: '#D3B6B2', button: '#8e433d', buttonText: '#fffaf8' };
 
   const focusHandlers = (action: string) => ({
     onFocus: () => setFocusedAction(action),
@@ -178,7 +181,6 @@ export default function SettingsScreen() {
       >
         {Platform.OS === 'web' && (
           <View style={styles.webHeader}>
-            <Text style={styles.webHeaderTitle}>Settings</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close"
@@ -191,6 +193,8 @@ export default function SettingsScreen() {
             >
               <Ionicons name="close-outline" size={24} color={Colors.coral} />
             </Pressable>
+            <Text style={styles.webHeaderTitle}>Settings</Text>
+            <View style={styles.webHeaderSpacer} />
           </View>
         )}
 
@@ -254,10 +258,10 @@ export default function SettingsScreen() {
                     onPress={onSignOut}
                     disabled={busy}
                   >
-                    <Ionicons name="log-out-outline" size={20} color={Colors.coral} />
+                    <Ionicons name="log-out-outline" size={20} color={dangerColors.text} />
                     <Text style={styles.rowBtnTextDanger}>Sign out</Text>
                     <View style={{ flex: 1 }} />
-                    <Ionicons name="chevron-forward" size={18} color="#6b7280" />
+                    <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
                   </Pressable>
 
                 {/* Delete account (toggle) */}
@@ -276,28 +280,29 @@ export default function SettingsScreen() {
                   onPress={() => setDeleteOpen((v) => !v)}
                   disabled={busy}
                 >
-                  <Ionicons name="trash-outline" size={20} color={Colors.coral} />
+                  <Ionicons name="trash-outline" size={20} color={dangerColors.text} />
                   <Text style={styles.rowBtnTextDanger}>Delete account</Text>
                   <View style={{ flex: 1 }} />
                   <Ionicons
                     name={deleteOpen ? 'chevron-down' : 'chevron-forward'}
                     size={18}
-                    color="#6b7280"
+                    color={Colors.textMuted}
                   />
                 </Pressable>
 
                 {deleteOpen && (
-                  <View style={styles.dangerBox}>
-                    <Text style={styles.dangerTitle}>This is permanent</Text>
-                    <Text style={styles.dangerText}>
+                  <View style={[styles.dangerBox, { backgroundColor: dangerColors.background, borderColor: dangerColors.border }]}>
+                    <Text style={[styles.dangerTitle, { color: dangerColors.text }]}>This is permanent</Text>
+                    <Text style={[styles.dangerText, { color: dangerColors.text }]}>
                       Deleting your account removes your profile and any synced data.
-                      Type <Text style={{ fontWeight: '900', color: Colors.text }}>DELETE</Text> to
+                      Type <Text style={{ fontWeight: '900', color: dangerColors.text }}>DELETE</Text> to
                       confirm.
                     </Text>
 
                     <View
                       style={[
                         styles.deleteInputWrap,
+                        { borderColor: dangerColors.border, backgroundColor: Colors.surface },
                         deleteInputFocused && styles.focused,
                       ]}
                     >
@@ -309,7 +314,7 @@ export default function SettingsScreen() {
                         onBlur={() => setDeleteInputFocused(false)}
                         autoCapitalize="characters"
                         placeholder="Type DELETE"
-                        placeholderTextColor="#8b94a9"
+                        placeholderTextColor={Colors.textMuted}
                         style={styles.deleteInput}
                       />
                     </View>
@@ -320,6 +325,7 @@ export default function SettingsScreen() {
                       {...focusHandlers('confirm-delete')}
                       style={({ pressed }) => [
                         styles.deleteBtn,
+                        { backgroundColor: dangerColors.button },
                         (busy || deleteText.trim().toUpperCase() !== 'DELETE') && {
                           opacity: 0.6,
                         },
@@ -329,8 +335,8 @@ export default function SettingsScreen() {
                       onPress={onDeleteAccount}
                       disabled={busy || deleteText.trim().toUpperCase() !== 'DELETE'}
                     >
-                      <Ionicons name="warning-outline" size={18} color="#fff" />
-                      <Text style={styles.deleteBtnText}>Permanently delete</Text>
+                      <Ionicons name="warning-outline" size={18} color={dangerColors.buttonText} />
+                      <Text style={[styles.deleteBtnText, { color: dangerColors.buttonText }]}>Permanently delete</Text>
                     </Pressable>
                   </View>
                 )}
@@ -413,8 +419,8 @@ export default function SettingsScreen() {
                           focusedAction === 'email-sign-up' && styles.focused,
                         ])}
                       >
-                        <Ionicons name="mail" size={16} color={Colors.background} />
-                        <Text style={[styles.smallBtnText, { color: Colors.background }]} numberOfLines={2}>
+                        <Ionicons name="mail" size={16} color={Colors.surface} />
+                        <Text style={[styles.smallBtnText, { color: Colors.surface }]} numberOfLines={1}>
                           Sign up with email
                         </Text>
                       </TouchableOpacity>
@@ -473,10 +479,10 @@ export default function SettingsScreen() {
                 );
               }}
             >
-              <Ionicons name="help-circle-outline" size={20} color="#e5e7eb" />
+              <Ionicons name="help-circle-outline" size={20} color={Colors.textMuted} />
               <Text style={styles.rowBtnText}>Why create an account?</Text>
               <View style={{ flex: 1 }} />
-              <Ionicons name="chevron-forward" size={18} color="#6b7280" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
             </Pressable>
           </View>
         </View>
@@ -505,25 +511,28 @@ const styles = themedStyles({
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     marginBottom: 6,
   },
   webHeaderTitle: {
     color: Colors.text,
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: 0,
   },
   webCloseButton: {
+    position: 'absolute',
+    left: 0,
     width: 38,
     height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 19,
-    backgroundColor: Colors.surfaceRaised,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
   },
+  webHeaderSpacer: { width: 38, height: 38, position: 'absolute', right: 0 },
 
   section: { marginTop: 18 },
   sectionTitle: {
@@ -631,8 +640,8 @@ const styles = themedStyles({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
+    gap: 6,
+    paddingHorizontal: 8,
   },
   smallBtnSolid: { backgroundColor: Colors.coralDeep },
   smallBtnOutline: {
@@ -642,7 +651,7 @@ const styles = themedStyles({
   },
   smallBtnText: {
     color: Colors.text,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.1,
   },
@@ -688,27 +697,27 @@ const styles = themedStyles({
   // Delete account panel
   dangerBox: {
     marginTop: 10,
-    backgroundColor: Colors.coralTint,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#634247',
+    borderColor: Colors.border,
     borderRadius: 14,
     padding: 14,
     gap: 10,
   },
   dangerTitle: {
-    color: Colors.coral,
+    color: Colors.text,
     fontWeight: '900',
     fontSize: 14,
     letterSpacing: 0.2,
   },
   dangerText: {
-    color: '#D3B6B2',
+    color: Colors.textMuted,
     fontSize: 13,
     lineHeight: 18,
   },
   deleteInputWrap: {
     borderWidth: 1,
-    borderColor: '#514849',
+    borderColor: Colors.border,
     backgroundColor: Colors.surface,
     borderRadius: 12,
     paddingHorizontal: 12,
@@ -731,14 +740,14 @@ const styles = themedStyles({
     gap: 8,
   },
   deleteBtnText: {
-    color: Colors.background,
+    color: Colors.surface,
     fontWeight: '900',
     fontSize: 14,
   },
 
   footerNote: {
     textAlign: 'center',
-    color: '#A9A1A0',
+    color: Colors.textMuted,
     marginTop: 12,
     fontWeight: '600',
     fontSize: 12,
