@@ -20,6 +20,6 @@ export const defaultStyles = themedStyles({
   },
   pageContainer: {
     flex: 1,
-    backgroundColor: Colors.clear,
+    backgroundColor: Colors.background,
   },
 });
