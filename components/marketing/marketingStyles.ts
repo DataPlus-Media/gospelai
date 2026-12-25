@@ -18,7 +18,8 @@ export const marketingStyles = `
 .gospel-marketing .skip:focus{top:12px;z-index:9;background:var(--paper)}
 .gospel-marketing header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:24px 0}
 .gospel-marketing .brand{display:inline-flex;gap:10px;align-items:center;text-decoration:none;font:1.25rem Georgia,serif}
-.gospel-marketing .brand svg{width:34px;color:var(--wine)}
+.gospel-marketing .brand img{width:34px;height:34px;object-fit:contain;flex:0 0 auto}
+.gospel-marketing footer .brand img{width:26px;height:26px}
 .gospel-marketing .actions,.gospel-marketing .buttons{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .gospel-marketing .pill,.gospel-marketing .round{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:100px;padding:10px 18px;text-decoration:none;font-size:.86rem;font-weight:650;display:inline-block}
 .gospel-marketing .primary{background:#a9e3df;border-color:#a9e3df;color:#173538}

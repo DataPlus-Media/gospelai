@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Image } from 'react-native';
 import { AskPage, AuthorsPage, FeaturesPage, HomePage, SupportPage } from './MarketingSections.web';
 import { PUBLIC_PAGES, STUDY_LINKS } from './marketingData';
 import { marketingStyles } from './marketingStyles';
@@ -12,6 +13,19 @@ export type GospelAIMarketingPage =
   | 'authors'
   | 'authors-insight'
   | 'support';
+
+function MarketingBrandMark({ theme, size = 34 }: { theme: 'light' | 'dark'; size?: number }) {
+  return (
+    <Image
+      source={theme === 'dark'
+        ? require('@/assets/images/logo-mark-dark.png')
+        : require('@/assets/images/logo-mark-light.png')}
+      resizeMode="contain"
+      accessible={false}
+      style={{ width: size, height: size }}
+    />
+  );
+}
 
 export default function MarketingSite({ page = 'home' }: { page?: GospelAIMarketingPage }) {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -69,10 +83,8 @@ export default function MarketingSite({ page = 'home' }: { page?: GospelAIMarket
       <a href="#main" className="skip">Skip to content</a>
       <header className="wrap">
         <a className="brand" href="/" aria-label="GospelAI home">
-          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            <path d="M18 28C13 24 7 24 3 25V9c5-1 10 0 15 4 5-4 10-5 15-4v16c-4-1-10-1-15 3Zm0-15v15M18 2v8M15 5h6" />
-          </svg>
-          GospelAI
+          <MarketingBrandMark theme={theme} />
+          <span>GospelAI</span>
         </a>
         <div className="actions">
           <a className="pill primary top-support" href="/support">Support GospelAI</a>
@@ -99,7 +111,10 @@ export default function MarketingSite({ page = 'home' }: { page?: GospelAIMarket
       <footer>
         <div className="wrap">
           <div className="foot">
-            <a className="brand" href="/">GospelAI ↑</a>
+            <a className="brand" href="/" aria-label="GospelAI home">
+              <MarketingBrandMark theme={theme} size={26} />
+              <span>GospelAI</span>
+            </a>
             <div aria-label="Public pages">
               <a href="/features">The app</a>
               <a href="/ask">Sample study</a>
