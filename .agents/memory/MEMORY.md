@@ -6,6 +6,7 @@
 - [Native/web accessibility](native-web-accessibility.md) — selection props and icon-inclusive button names need separate browser verification.
 - [Welcome motion verification](welcome-motion-verification.md) — test reduced motion at cold launch as well as live changes; wait for Expo’s client tree in browser checks.
 - [Git merge readiness](git-merge-readiness.md) — verify remote ancestry after a local merge commit; staged resolutions and clean checkpoints alone did not finish the pull.
+- [Git commit authorship](git-commit-authorship.md) — use the owner’s configured Git identity for commits; do not attribute project changes to an agent.
 - [Library import performance](library-import-performance.md) — batch SQLite writes within one atomic transaction; per-row async calls make whole-Bible installs too slow.
 - [Offline library cleanup timing](library-cleanup-timing.md) — allow longer than a brief browser wait when removing a large downloaded commentary.
 - [Library delivery verification](library-delivery-verification.md) — verify large packages through the published HTTP endpoint, not only bucket integrity and local mocks.
@@ -13,4 +14,6 @@
 - [Native store billing](native-store-billing.md) — use Apple and Google store purchases for GospelAI support subscriptions, not RevenueCat.
 - [Notes storage verification](notes-storage-verification.md) — mocked API tests and a successful publish do not establish real database or signed-in sync readiness.
 - [Expo test server binding](expo-test-server-binding.md) — Expo's `--host` accepts `localhost`, `lan`, or `tunnel`, not a raw interface IP.
+- [Expo Android permission blocks](expo-android-permissions.md) — `blockedPermissions` appear as manifest-merger removal directives in generated app manifests.
 - [Public site reference](public-site-reference.md) — match the supplied GospelAIApp design exactly, not a reinterpretation; preserve separate study and Revolut flows.
+- [App-wide design reference](design-reference-scope.md) — whole app follows owner export; AI chat, Compare and real payments deliberately differ.

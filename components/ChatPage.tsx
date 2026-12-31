@@ -1,8 +1,6 @@
-import BrandLogo from '@/components/BrandLogo';
 // components/ChatPage.tsx
 import ChatMessage from '@/components/ChatMessage';
 import { themedStyles, useTheme } from '@/utils/theme';
-import HeaderDropDown from '@/components/HeaderDropDown';
 import MessageIdeas from '@/components/MessageIdeas';
 import MessageInput from '@/components/MessageInput';
 
@@ -11,14 +9,14 @@ import { addChat, addMessage, getMessages } from '@/utils/Database';
 import { Message, Role } from '@/utils/Interfaces';
 
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import Colors from '@/constants/Colors';
 import Constants from 'expo-constants';
+import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 // ---- call your own backend (no client key) ----
 const RAW_API_BASE =
@@ -70,10 +68,8 @@ async function askServerChat(message: string, history: ChatTurn[]) {
 }
 
 const ChatPage = () => {
-  useTheme();
+  const { colors } = useTheme();
   const db = useSQLiteContext();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { id, draft, draftId, sourceDraft } = useLocalSearchParams<{ id: string; draft?: string; draftId?: string; sourceDraft?: string }>();
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -180,29 +176,8 @@ const ChatPage = () => {
     }
   };
 
-  const handleNewChat = () => {
-    loadIdeas();
-    router.push('/(auth)/(drawer)/(chat)/new');
-  };
-
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 82 : 0} style={[defaultStyles.pageContainer, Platform.OS === 'web' && styles.webScreen]}>
-      <Stack.Screen
-        options={{
-          headerTitle: () => (
-            <HeaderDropDown
-              title="GospelAI"
-              onPress={() => router.replace('/(auth)/(drawer)/today')}
-            />
-          ),
-          headerStyle: { backgroundColor: Colors.header_bg },
-          headerTintColor: Colors.header_txt,
-          headerShadowVisible: false,
-        }}
-      />
-      <View style={Platform.OS === 'web' ? styles.webNotice : undefined}>
-        <Text style={Platform.OS === 'web' ? styles.webNoticeText : { width: '100%', maxWidth: 960, alignSelf: 'center', color: Colors.textMuted, backgroundColor: Colors.background, padding: 12, fontSize: 12 }}></Text>
-      </View>
       {sourceDraft === '1' && (
         <View style={Platform.OS === 'web' ? [styles.webNotice, styles.webDraftNotice] : undefined}>
           <Text accessibilityRole="alert" style={Platform.OS === 'web' ? styles.webDraftNoticeText : { width: '100%', maxWidth: 960, alignSelf: 'center', color: Colors.coralSoft, backgroundColor: Colors.coralTint, padding: 12, fontSize: 12 }}>
@@ -213,30 +188,13 @@ const ChatPage = () => {
 
       <View style={[styles.page, Platform.OS === 'web' && styles.webPage]}>
         {messages.length === 0 ? (
-          <FlashList<{ key: string }>
-            data={[{ key: 'empty-home' }]}
-            renderItem={() => (
-              <View style={[styles.emptyState, Platform.OS === 'web' && styles.webEmptyState]}>
-                <View style={[styles.logoContainer, Platform.OS === 'web' && styles.webLogoContainer]}>
-                  <BrandLogo
-                    style={styles.image}
-                  />
-                </View>
-                {Platform.OS === 'web' && (
-                  <View style={styles.emptyCopy}>
-                    <Text style={styles.emptyTitle}>What would you like to explore?</Text>
-                    <Text style={styles.emptySubtitle}>Ask a question about Scripture, faith, or everyday life.</Text>
-                  </View>
-                )}
-              </View>
-            )}
-            keyExtractor={(item) => item.key}
-            {...({ estimatedItemSize: 300 } as any)}
-            contentContainerStyle={Platform.OS === 'web'
-              ? styles.webEmptyListContent
-              : { width: '100%', maxWidth: 960, alignSelf: 'center', paddingTop: 30, paddingBottom: Math.max(260, insets.bottom + 180) }}
-            keyboardDismissMode="on-drag"
-          />
+          <ScrollView contentContainerStyle={styles.emptyContent} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+            <View style={styles.emptyIcon}>
+              <Ionicons name="sparkles-outline" size={34} color={colors.accent} />
+            </View>
+            <Text accessibilityRole="header" style={styles.emptyTitle}>{'What would you like\nto explore?'}</Text>
+            {!draft && <MessageIdeas ideas={ideas} loading={ideasLoading} onSelectCard={(text) => { if (!pending && !failedTurn) void getCompletion(text); }} />}
+          </ScrollView>
         ) : (
           <FlashList<Message>
             data={messages}
@@ -266,13 +224,6 @@ const ChatPage = () => {
       <View
         style={Platform.OS === 'web' ? styles.webKav : styles.kav}
       >
-        {messages.length === 0 && !draft && (
-          <MessageIdeas
-            onSelectCard={(text) => { if (!pending && !failedTurn) void getCompletion(text); }}
-            ideas={ideas}
-            loading={ideasLoading}
-          />
-        )}
         {!!chatError && <View style={{ maxWidth: Platform.OS === 'web' ? 860 : 960, width: '100%', alignSelf: 'center', padding: 14, backgroundColor: Colors.coralTint }}>
           <Text accessibilityRole="alert" style={{ color: Colors.coralSoft, lineHeight: 20 }}>{chatError}</Text>
           {!!failedTurn && <View style={{ flexDirection: 'row', gap: 24 }}>
@@ -285,7 +236,7 @@ const ChatPage = () => {
             <Pressable accessibilityRole="button" disabled={pending} style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 12 }} onPress={() => { setFailedTurn(null); setChatError(''); }}><Text style={{ color: Colors.textMuted }}>Dismiss</Text></Pressable>
           </View>}
         </View>}
-        <MessageInput onShouldSend={getCompletion} onNewChat={handleNewChat} draft={draft} draftId={draftId} disabled={pending || !!failedTurn} />
+        <MessageInput onShouldSend={getCompletion} draft={draft} draftId={draftId} disabled={pending || !!failedTurn} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -335,21 +286,30 @@ const styles = themedStyles({
     lineHeight: 17,
     textAlign: 'center',
   },
-  emptyState: {
-    alignItems: 'center',
-  },
-  webEmptyState: {
-    width: '100%',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  webEmptyListContent: {
-    width: '100%',
-    maxWidth: 860,
-    alignSelf: 'center',
+  emptyContent: {
     flexGrow: 1,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+  },
+  emptyIcon: {
+    width: 70,
+    height: 70,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#24464a',
+    marginBottom: 22,
+  },
+  emptyTitle: {
+    color: Colors.text,
+    fontSize: 34,
+    lineHeight: 44,
+    letterSpacing: -0.8,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 28,
   },
   webMessageListContent: {
     width: '100%',
@@ -359,52 +319,6 @@ const styles = themedStyles({
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 24,
-  },
-  webLogoContainer: {
-    marginTop: 0,
-  },
-  emptyCopy: {
-    alignItems: 'center',
-    maxWidth: 520,
-    marginTop: 18,
-  },
-  emptyTitle: {
-    color: Colors.text,
-    fontSize: 22,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  emptySubtitle: {
-    color: Colors.textMuted,
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-
-  // Centered logo when there are no messages
-  logoContainer: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 80,
-    width: 80,
-    height: 80,
-    borderRadius: 80,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 30,
-    elevation: 8,
-  },
-
-  image: {
-    width: 50,
-    height: 50,
-    resizeMode: 'contain',
   },
 
   // KeyboardAvoidingView wrapper at the bottom

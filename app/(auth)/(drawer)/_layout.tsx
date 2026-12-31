@@ -1,7 +1,7 @@
 import BrandLogo from '@/components/BrandLogo';
 // app/(auth)/(drawer)/_layout.tsx
 import Colors from '@/constants/Colors';
-import AppHeader from '@/components/navigation/AppHeader';
+import AppHeader, { ChatHeader } from '@/components/navigation/AppHeader';
 import { useTheme } from '@/utils/theme';
 import CustomDrawerContent from '@/components/navigation/CustomDrawerContent';
 import { MainScreenLayout } from '@/components/navigation/BottomNavigation';
@@ -9,7 +9,7 @@ import { scriptureFontFamily } from '@/constants/DesignTokens';
 import { drawerPalette as palette, drawerStyles as styles } from '@/components/navigation/drawerTheme';
 import { FontAwesome6, Ionicons } from '@expo/vector-icons';
 import { DrawerActions } from '@react-navigation/native';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Drawer } from 'expo-router/drawer';
 import { useWindowDimensions, TouchableOpacity, View, Image, Text, Platform } from 'react-native';
 
@@ -113,29 +113,19 @@ export default function Layout() {
         getId={() => Math.random().toString()}
         options={{
           title: 'Chat',
+          header: () => <ChatHeader />,
           drawerIcon: () => (
             <View style={styles.item}>
               <BrandLogo  style={styles.btnImage} />
             </View>
           ),
-          headerRight: () => null,
         }}
       />
       <Drawer.Screen
         name="(chat)/[id]"
         options={{
           drawerItemStyle: { display: 'none' },
-          headerRight: () => (
-            <Link href={'/(auth)/(drawer)/(chat)/new'} push asChild>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Start a new conversation"
-                style={styles.headerAction}
-              >
-                <Ionicons name="create-outline" size={24} color={palette.text} />
-              </TouchableOpacity>
-            </Link>
-          ),
+          header: () => <ChatHeader />,
         }}
       />
       <Drawer.Screen

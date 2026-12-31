@@ -21,6 +21,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
@@ -68,6 +69,7 @@ export default function BibleScreen() {
   const { ref: refParam, jump, planDay } = useLocalSearchParams<{ ref?: string; jump?: string; planDay?: string }>();
   const appDb = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
   const router = useRouter();
   const { isSignedIn, getToken } = useAuth();
   const [ready, setReady] = useState(false);
@@ -83,6 +85,11 @@ export default function BibleScreen() {
   const [sizeOpen, setSizeOpen] = useState(false);
   const [testament, setTestament] = useState<'All' | 'Old' | 'New'>('All');
   const [colored, setColored] = useState<LocalHighlight[]>([]);
+  const highlightDotSize = Math.min(64, Math.max(40, Math.floor((viewportWidth - spacing.xl * 2 - spacing.sm * 5) / 6)));
+  const actionSheetMinHeight = Math.min(
+    viewportHeight - insets.top - 8,
+    viewportWidth > 720 ? 760 : Math.round(viewportHeight * 0.86),
+  );
   useEffect(() => { AsyncStorage.getItem('bible.translation.v1').then(value => { if (value && value in TRANSLATIONS) setTranslation(value as Translation); }).catch(() => {}); }, []);
   useFocusEffect(useCallback(() => { getHighlights().then(setColored).catch(() => setNotice('Couldn’t load highlight colours.')); }, []));
   const highlightId = (verse: number) => `bible:${bookName}:${chapter}:${verse}`;
@@ -543,44 +550,122 @@ export default function BibleScreen() {
           ) : null
         }
       />
-      <Modal visible={!!actionVerse} transparent animationType="fade" onRequestClose={() => setActionVerse(null)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.78)', justifyContent: 'center', padding: 24 }}>
-          <View style={{ backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.coralTint, borderRadius: 18, padding: 20 }}>
-            <Text style={{ color: Colors.coral, fontSize: 18, fontWeight: '700' }}>{bookName} {chapter}:{actionVerse?.verse} · {translation}</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open Study library" onPress={() => { setActionVerse(null); router.push({ pathname: '/study', params: { book: bookName, chapter: String(chapter), translation } }); }} style={styles.actionItem}><Text style={{ color: Colors.coral }}>Study · notes & introductions</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Open Authors insight for ${bookName} ${chapter}`} onPress={() => { setActionVerse(null); router.push({ pathname: '/(auth)/(drawer)/library', params: { book: String(BOOK_NAME_TO_ID[bookName]), chapter: String(chapter), jump: String(Date.now()) } }); }} style={styles.actionItem}><Text style={{ color: Colors.coral }}>Authors insight · this chapter</Text></TouchableOpacity>
-            <Text style={{ color: Colors.textMuted, paddingVertical: 10 }}>Highlight verse</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map(color => <Pressable key={color} accessibilityRole="button" accessibilityLabel={color} onPress={() => void colorVerse(color)} style={{ minHeight: 44, padding: 10, borderRadius: 12, backgroundColor: HIGHLIGHT_COLORS[color] }}><Text style={{ color: '#213237' }}>{color}</Text></Pressable>)}</View>
-            {(['bookmark', 'highlight'] as const).map(kind => {
-              const exists = saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === actionVerse?.verse && s.kind === kind);
-              return <TouchableOpacity key={kind} onPress={() => saveMark(kind)} style={styles.actionItem}><Text style={{ color: Colors.text }}>{exists ? 'Remove' : 'Add'} {kind}</Text></TouchableOpacity>;
-            })}
-            <TouchableOpacity accessibilityRole="button" style={styles.actionItem} onPress={() => {
-              if (!actionVerse) return;
-              const verse = actionVerse.verse;
-              setActionVerse(null);
-              router.push({ pathname: '/(auth)/(drawer)/library', params: {
-                book: String(BOOK_NAME_TO_ID[bookName]), chapter: String(chapter), verse: String(verse),
-                jump: String(Date.now()),
-              } });
-            }}><Text style={{ color: Colors.coral }}>Authors insight · this verse</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.actionItem} onPress={() => {
-              if (!actionVerse) return;
-              const draft = verseDraft(`${bookName} ${chapter}:${actionVerse.verse}`, actionVerse.text).replace('(KJV)', `(${translation})`);
-              setActionVerse(null);
-              router.push({ pathname: '/(auth)/(drawer)/(chat)/new', params: { draft, draftId: String(Date.now()) } });
-            }}><Text style={{ color: Colors.coralSoft }}>Ask GospelAI · edit draft first</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.actionItem} onPress={async () => {
-              if (!actionVerse) return;
-              try { await handleCopyVerse(actionVerse.verse, actionVerse.text); setNotice('Verse copied.'); setActionVerse(null); }
-              catch { setNotice('We couldn’t copy the verse. Please try again.'); }
-            }}><Text style={{ color: Colors.text }}>Copy verse</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" style={styles.actionItem} onPress={() => {
-              if (!actionVerse) return;
-              setNoteVerse(actionVerse);
-              setActionVerse(null);
-            }}><Text style={{ color: Colors.text }}>Write a note</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.actionItem} onPress={() => setActionVerse(null)}><Text style={{ color: Colors.textMuted }}>Close</Text></TouchableOpacity>
+      <Modal visible={!!actionVerse} transparent animationType="slide" presentationStyle="overFullScreen" onRequestClose={() => setActionVerse(null)}>
+          <View style={[styles.actionBackdrop, viewportWidth > 720 && { paddingHorizontal: spacing.sm }]}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessibilityRole="button"
+            accessibilityLabel="Close verse actions"
+            onPress={() => setActionVerse(null)}
+          />
+          <View style={[styles.actionSheet, {
+            minHeight: actionSheetMinHeight,
+            paddingHorizontal: viewportWidth > 720 ? spacing.xxl : spacing.xl,
+            paddingTop: viewportWidth > 720 ? spacing.xl : spacing.md,
+            paddingBottom: Math.max(insets.bottom, spacing.lg),
+          }]}>
+            <View style={[styles.actionHandle, viewportWidth > 720 && styles.actionHandleRoomy]} />
+            <Text style={styles.actionEyebrow}>SELECTED VERSE</Text>
+            <Text style={[styles.actionTitle, viewportWidth > 720 && styles.actionTitleRoomy]}>{bookName} {chapter}:{actionVerse?.verse} · {translation}</Text>
+            <View style={[styles.actionHighlightRow, viewportWidth > 720 && styles.actionHighlightRowWide]}>
+              {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map(color => (
+                <Pressable
+                  key={color}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Highlight verse in ${color}`}
+                  accessibilityState={{ selected: colored.find(item => item.id === (actionVerse ? highlightId(actionVerse.verse) : ''))?.color === color }}
+                  testID={`verse-highlight-${color.toLowerCase()}`}
+                  onPress={() => void colorVerse(color)}
+                  style={({ pressed }) => [
+                    styles.actionHighlightButton,
+                    { width: highlightDotSize, height: highlightDotSize, borderRadius: highlightDotSize / 2 },
+                    pressed && styles.actionHighlightPressed,
+                  ]}
+                >
+                  <View style={[
+                    styles.actionHighlightDot,
+                    { width: highlightDotSize, height: highlightDotSize, borderRadius: highlightDotSize / 2, backgroundColor: HIGHLIGHT_COLORS[color] },
+                    colored.find(item => item.id === (actionVerse ? highlightId(actionVerse.verse) : ''))?.color === color && styles.actionHighlightSelected,
+                  ]} />
+                </Pressable>
+              ))}
+            </View>
+            <View style={[styles.actionRows, viewportWidth > 720 && styles.actionRowsWide]}>
+              {(() => {
+                const exists = saved.some(s => s.book === bookName && s.chapter === chapter && s.verse === actionVerse?.verse && s.kind === 'bookmark');
+                return (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`${exists ? 'Remove' : 'Add'} bookmark${actionVerse ? ` for ${bookName} ${chapter}:${actionVerse.verse}` : ''}`}
+                    onPress={() => saveMark('bookmark')}
+                    style={styles.actionRow}
+                  >
+                    <Ionicons name="flag" size={22} color={Colors.coral} />
+                    <Text style={styles.actionRowText}>{exists ? 'Remove bookmark' : 'Add bookmark'}</Text>
+                  </TouchableOpacity>
+                );
+              })()}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Author insights"
+                onPress={() => {
+                  if (!actionVerse) return;
+                  const verse = actionVerse.verse;
+                  setActionVerse(null);
+                  router.push({ pathname: '/(auth)/(drawer)/library', params: {
+                    book: String(BOOK_NAME_TO_ID[bookName]), chapter: String(chapter), verse: String(verse),
+                    jump: String(Date.now()),
+                  } });
+                }}
+                style={styles.actionRow}
+              >
+                <Ionicons name="reader-outline" size={22} color={Colors.coral} />
+                <Text style={styles.actionRowText}>Author insights</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Ask GospelAI about this verse"
+                onPress={() => {
+                  if (!actionVerse) return;
+                  const draft = verseDraft(`${bookName} ${chapter}:${actionVerse.verse}`, actionVerse.text).replace('(KJV)', `(${translation})`);
+                  setActionVerse(null);
+                  router.push({ pathname: '/(auth)/(drawer)/(chat)/new', params: { draft, draftId: String(Date.now()) } });
+                }}
+                style={styles.actionRow}
+              >
+                <Ionicons name="sparkles-outline" size={22} color={Colors.coral} />
+                <Text style={styles.actionRowText}>Ask GospelAI about this verse</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Write a note"
+                onPress={() => {
+                  if (!actionVerse) return;
+                  setNoteVerse(actionVerse);
+                  setActionVerse(null);
+                }}
+                style={styles.actionRow}
+              >
+                <Ionicons name="pencil-outline" size={22} color={Colors.coral} />
+                <Text style={styles.actionRowText}>Write a note</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Copy verse"
+                onPress={async () => {
+                  if (!actionVerse) return;
+                  try { await handleCopyVerse(actionVerse.verse, actionVerse.text); setNotice('Verse copied.'); setActionVerse(null); }
+                  catch { setNotice('We couldn’t copy the verse. Please try again.'); }
+                }}
+                style={styles.actionRow}
+              >
+                <Ionicons name="copy-outline" size={22} color={Colors.coral} />
+                <Text style={styles.actionRowText}>Copy verse</Text>
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close verse actions" onPress={() => setActionVerse(null)} style={[styles.actionClose, viewportWidth > 720 && styles.actionCloseWide]}>
+              <Text style={styles.actionCloseText}>Close</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -849,7 +934,7 @@ const styles = themedStyles({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
-    backgroundColor: Colors.surfaceRaised,
+    backgroundColor: Colors.plum,
   },
   input: {
     height: 44,
@@ -924,6 +1009,122 @@ const styles = themedStyles({
   },
   errorBox: { paddingHorizontal: 14, paddingVertical: 10 },
   actionItem: { minHeight: 44, justifyContent: 'center', paddingVertical: 10 },
+  actionBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    backgroundColor: 'rgba(4,20,19,0.46)',
+  },
+  actionSheet: {
+    width: '100%',
+    maxWidth: 1024,
+    alignSelf: 'center',
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+  },
+  actionHandle: {
+    alignSelf: 'center',
+    width: 58,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: Colors.textMuted,
+    marginBottom: spacing.lg,
+  },
+  actionHandleRoomy: {
+    marginBottom: spacing.xxl,
+  },
+  actionEyebrow: {
+    color: Colors.coral,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 3,
+    marginBottom: spacing.md,
+  },
+  actionTitle: {
+    color: Colors.text,
+    fontSize: 27,
+    lineHeight: 34,
+    fontWeight: '700',
+  },
+  actionTitleRoomy: {
+    marginTop: spacing.md,
+  },
+  actionHighlightRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xl,
+    marginBottom: spacing.md,
+  },
+  actionHighlightRowWide: {
+    maxWidth: 800,
+    alignSelf: 'flex-start',
+  },
+  actionHighlightButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionHighlightDot: {
+    borderWidth: 1,
+    borderColor: 'rgba(24,47,45,0.12)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  actionHighlightPressed: {
+    opacity: 0.76,
+    transform: [{ scale: 0.94 }],
+  },
+  actionHighlightSelected: {
+    borderWidth: 2,
+    borderColor: Colors.coral,
+  },
+  actionRows: {
+    flexGrow: 1,
+    justifyContent: 'space-evenly',
+  },
+  actionRowsWide: {
+    width: '100%',
+    maxWidth: 880,
+    alignSelf: 'flex-start',
+  },
+  actionRow: {
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.border,
+  },
+  actionRowText: {
+    color: Colors.coral,
+    fontSize: 20,
+    fontWeight: '600',
+  },
+  actionClose: {
+    minHeight: 60,
+    marginTop: spacing.lg,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.surfaceRaised,
+  },
+  actionCloseText: {
+    color: Colors.coral,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  actionCloseWide: {
+    width: '100%',
+    maxWidth: 880,
+    alignSelf: 'flex-start',
+  },
   code: {
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
   },

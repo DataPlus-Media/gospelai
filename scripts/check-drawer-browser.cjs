@@ -70,6 +70,7 @@ async function main() {
     await open();
     await button('Start a new conversation').click();
     await closed();
+    await button('Today').first().click();
     await open();
     await button('GospelAI home, go to Today').click();
     await page.waitForURL(url => url.pathname === '/today');

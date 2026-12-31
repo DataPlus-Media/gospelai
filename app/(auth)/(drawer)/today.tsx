@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import DailyPhotoVerse from '@/components/DailyPhotoVerse';
 import { scriptureFontFamily } from '@/constants/DesignTokens';
-import { completePlanDay, getStudySummary, READING_PLAN, referenceOf, resetPlan, startPlan } from '@/utils/study';
+import { getStudySummary, referenceOf } from '@/utils/study';
 import { useTheme } from '@/utils/theme';
 
 type Summary = Awaited<ReturnType<typeof getStudySummary>>;
@@ -16,7 +16,6 @@ export default function TodayScreen() {
   const db = useSQLiteContext();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     try { setSummary(await getStudySummary(db)); setError(''); }
     catch { setError('We couldn’t load your study progress. Your data is still saved on this device.'); }
@@ -24,15 +23,6 @@ export default function TodayScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const position = summary?.position ? referenceOf(summary.position) : 'Genesis 1:1';
   const openBible = (ref: string) => router.navigate({ pathname: '/(auth)/(drawer)/bible', params: { ref, jump: String(Date.now()) } });
-  const action = async (operation: () => Promise<void>) => {
-    if (busy) return;
-    setBusy(true);
-    try { await operation(); await load(); } catch { setError('Couldn’t save your progress. Please try again.'); } finally { setBusy(false); }
-  };
-  const reset = () => {
-    if (Platform.OS === 'web') { if (window.confirm('Reset your reading plan progress?')) void action(() => resetPlan(db)); }
-    else Alert.alert('Reset reading plan?', 'This clears completed days, not your notes or saved verses.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', style: 'destructive', onPress: () => { void action(() => resetPlan(db)); } }]);
-  };
   const links = [
     { title: 'Continue reading', subtitle: `${position} · KJV`, icon: 'book-outline' as const, label: `Continue reading ${position}`, onPress: () => openBible(position) },
     { title: 'Ask GospelAI', subtitle: 'Explore a Bible question', icon: 'sparkles-outline' as const, label: 'Ask GospelAI for More Information', onPress: () => router.push('/(auth)/(drawer)/(chat)/new') },
@@ -55,15 +45,6 @@ export default function TodayScreen() {
       </View>
       {!!error && <View accessibilityRole="alert" style={{ padding: 18, marginTop: 18, borderRadius: 18, backgroundColor: colors.tint }}><Text style={{ color: colors.text, lineHeight: 21 }}>{error}</Text><Pressable accessibilityRole="button" accessibilityLabel="Retry loading reading position" onPress={load} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: colors.accent }}>Try again</Text></Pressable></View>}
       {!summary && !error && <View accessibilityLabel="Loading study progress" style={{ height: 80, marginTop: 24, borderRadius: 18, backgroundColor: colors.tint }} />}
-      {summary && <View style={{ marginTop: 28 }}>
-        <Text style={{ color: colors.text, fontSize: 23, fontFamily: scriptureFontFamily }}>A week in the Word</Text>
-        <Text style={{ color: colors.muted, marginTop: 7, lineHeight: 21 }}>Seven readings for your daily study. {summary.plan.completed.length} of 7 completed.</Text>
-        {!summary.plan.started ? <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void action(() => startPlan(db)); }} style={{ backgroundColor: colors.tint, padding: 15, borderRadius: 15, marginTop: 14 }}><Text style={{ color: colors.accent, fontWeight: '600' }}>Start reading plan</Text></Pressable> :
-          <>{READING_PLAN.map((day, index) => <View key={day.reference} style={{ borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Read day ${index + 1}: ${day.title}`} onPress={() => openBible(day.reference)} style={{ flex: 1, paddingVertical: 12 }}><Text style={{ color: colors.text, fontWeight: '600' }}>{index + 1}. {day.title}</Text><Text style={{ color: colors.muted, marginTop: 4 }}>{day.reference}</Text></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Mark day ${index + 1} complete`} accessibilityState={{ disabled: busy || summary.plan.completed.includes(index) }} disabled={busy || summary.plan.completed.includes(index)} onPress={() => { void action(() => completePlanDay(db, index)); }} style={{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={summary.plan.completed.includes(index) ? 'checkmark-circle' : 'ellipse-outline'} size={25} color={colors.accent} /></Pressable>
-          </View>)}<Pressable accessibilityRole="button" onPress={reset} disabled={busy} style={{ paddingVertical: 16 }}><Text style={{ color: colors.accent }}>Reset reading plan</Text></Pressable></>}
-      </View>}
       <View style={{ flexDirection: 'row', gap: 24, marginTop: 24 }}>
         <Pressable accessibilityRole="link" onPress={() => router.push('/(auth)/(drawer)/notes')} style={{ minHeight: 44 }}><Text style={{ color: colors.accent }}>Your notes</Text></Pressable>
         <Pressable accessibilityRole="link" onPress={() => router.push('/(auth)/(drawer)/saved')} style={{ minHeight: 44 }}><Text style={{ color: colors.accent }}>Saved verses</Text></Pressable>

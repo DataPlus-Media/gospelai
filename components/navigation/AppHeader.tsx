@@ -25,3 +25,17 @@ export default function AppHeader({ openMenu }: { openMenu: () => void }) {
     </View>
   </View>;
 }
+
+export function ChatHeader() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  return <View style={{ backgroundColor: colors.background, paddingTop: Math.max(insets.top, 8), paddingBottom: 7 }}>
+    <View style={{ width: '100%', maxWidth: 926, alignSelf: 'center', paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center' }}>
+      <Text accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '700', color: colors.text }}>Ask GospelAI</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="New chat" onPress={() => router.push('/(auth)/(drawer)/(chat)/new')} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="create-outline" size={25} color={colors.text} />
+      </Pressable>
+    </View>
+  </View>;
+}

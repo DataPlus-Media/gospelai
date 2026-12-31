@@ -148,10 +148,10 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
   const modalFilter = filterTarget === 'notes' ? notesBook
     : filterTarget === 'highlights' ? highlightsBook
       : activeFilter;
-  const categories: { key: Tab; title: string; description: string; count: number; icon: keyof typeof Ionicons.glyphMap }[] = [
-    { key: 'notes', title: 'Notes', description: 'Your personal reflections', count: notes.length, icon: 'document-text-outline' },
-    { key: 'bookmarks', title: 'Bookmarks', description: 'Verses saved for later', count: bookmarkItems.length, icon: 'bookmark-outline' },
-    { key: 'highlights', title: 'Highlights', description: 'Bible verses and author paragraphs', count: highlightItems.length + colored.filter(h => h.work).length, icon: 'color-wand-outline' },
+  const categories: { key: Tab; title: string; count: number; icon: keyof typeof Ionicons.glyphMap }[] = [
+    { key: 'notes', title: 'Notes', count: notes.length, icon: 'document-text-outline' },
+    { key: 'bookmarks', title: 'Bookmarks', count: bookmarkItems.length, icon: 'bookmark-outline' },
+    { key: 'highlights', title: 'Highlights', count: highlightItems.length + colored.filter(h => h.work).length, icon: 'color-wand-outline' },
   ];
   const categoryTitle = categories.find(item => item.key === category)?.title ?? 'Saved';
   const pageWidth = width >= 900 ? 840 : width >= 600 ? 720 : undefined;
@@ -206,25 +206,25 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
         <ScrollView style={s.overviewScroll} contentContainerStyle={[s.overviewContent, { maxWidth: pageWidth, paddingBottom: Math.max(insets.bottom, spacing.lg) + spacing.xl }]}>
           <Text style={s.eyebrow}>YOUR STUDY COLLECTION</Text>
           <Text style={s.pageTitle}>Saved</Text>
-          <Text style={s.hint}>
-            {isSignedIn
-              ? 'Your notes sync with your account. Bookmarks and highlights stay on this device.'
-              : 'Your notes, bookmarks and highlights are saved on this device.'}
-          </Text>
           <View style={s.categoryList}>
-            {[categories[1], categories[0], categories[2]].map(item => (
-              <View key={item.key} style={{ gap: 12, marginBottom: 20 }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.count} ${item.count === 1 ? 'item' : 'items'}`} onPress={() => setCategory(item.key)} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 12 }}>
-                  <Text style={[s.categoryTitle, { fontFamily: scriptureFontFamily, fontSize: 25 }]}>{item.title}</Text><Text style={s.categoryCount}>{item.count}</Text>
-                </Pressable>
-                {item.key !== 'bookmarks' && <Pressable accessibilityRole="button" accessibilityLabel={`${item.title} book filter: ${item.key === 'notes' ? notesBook : highlightsBook}`} onPress={() => setFilterTarget(item.key as 'notes' | 'highlights')} style={s.filterButton}><Text style={s.filterText}>Filter by Bible book · {item.key === 'notes' ? notesBook : highlightsBook} ▾</Text></Pressable>}
-                {item.key === 'bookmarks' && (bookmarkItems.length ? bookmarkItems.map(verse => <React.Fragment key={referenceOf(verse)}>{renderVerseCard(verse)}</React.Fragment>) : <Text style={s.hint}>Bookmark a verse from the Bible to find it here.</Text>)}
-                {item.key === 'notes' && (visibleNotes.length ? visibleNotes.map(note => <React.Fragment key={note.id}>{renderNoteCard(note)}</React.Fragment>) : <Text style={s.hint}>Your reflections will appear here.</Text>)}
-                {item.key === 'highlights' && <>{visibleHighlights.map(verse => <React.Fragment key={referenceOf(verse)}>{renderVerseCard(verse)}</React.Fragment>)}
-                  {colored.filter(h => h.work && (highlightsBook === 'All books' || h.book === highlightsBook)).map(h => <View key={h.id} style={[s.card, { borderLeftWidth: 5, borderLeftColor: HIGHLIGHT_COLORS[h.color] }]}><Text style={s.ref}>{h.reference}</Text><Text style={s.text}>{h.text}</Text><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/(auth)/(drawer)/library', params: { work: h.work, section: h.section, paragraph: String(h.paragraph ?? 0) } })}><Text style={s.link}>Open author paragraph</Text></Pressable><Pressable accessibilityRole="button" onPress={async () => { try { await saveHighlight(h, true); setColored(await getHighlights()); } catch { setError('Couldn’t remove highlight.'); } }}><Text style={s.link}>Remove highlight</Text></Pressable></View>)}
-                  {!visibleHighlights.length && !colored.some(h => h.work && (highlightsBook === 'All books' || h.book === highlightsBook)) && <Text style={s.hint}>No highlights in this selection.</Text>}
-                </>}
-              </View>
+            {[categories[0], categories[2], categories[1]].map(item => (
+              <Pressable
+                key={item.key}
+                testID={`saved-category-${item.key}`}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title}, ${item.count} ${item.count === 1 ? 'item' : 'items'}`}
+                accessibilityHint={`Open your ${item.title.toLowerCase()}`}
+                onPress={() => setCategory(item.key)}
+                style={({ pressed }) => [s.categoryRow, pressed && s.categoryRowPressed]}
+              >
+                <View style={s.categoryIcon}>
+                  <Ionicons name={item.icon} size={21} color={Colors.coralSoft} />
+                </View>
+                <View style={s.categoryCopy}>
+                  <Text style={s.categoryTitle}>{item.title}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
+              </Pressable>
             ))}
           </View>
         </ScrollView>
@@ -238,13 +238,7 @@ export function StudySavedScreen({ initialTab = 'bookmarks', notesOnly = false }
             <Text style={s.eyebrow}>YOUR STUDY COLLECTION</Text>
             <View style={s.categoryHeading}>
               <Text style={s.pageTitle}>{categoryTitle}</Text>
-              <Text style={s.headingCount}>{categories.find(item => item.key === category)?.count ?? 0}</Text>
             </View>
-            <Text style={s.hint}>
-              {isSignedIn
-                ? 'Your notes sync with your account. Bookmarks and highlights stay on this device.'
-                : 'Your notes, bookmarks and highlights are saved on this device.'}
-            </Text>
             {tab !== 'bookmarks' && (
               <View style={s.filterRow}>
                 <Text style={s.filterLabel}>{tab === 'notes' ? 'Notes in' : 'Highlights in'}</Text>
@@ -306,15 +300,10 @@ const s = themedStyles({
   categoryRowPressed: { borderColor: Colors.borderStrong, backgroundColor: Colors.plum },
   categoryIcon: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
   categoryCopy: { flex: 1, minWidth: 0 },
-  categoryTitle: { color: Colors.text, fontSize: 17, fontWeight: '800', marginBottom: 4 },
-  categoryDescription: { color: Colors.textMuted, fontSize: 13, lineHeight: 18 },
-  categoryMeta: { alignItems: 'flex-end', minWidth: 42 },
-  categoryCount: { color: Colors.text, fontSize: 19, fontWeight: '800' },
-  categoryCountLabel: { color: Colors.textMuted, fontSize: 11 },
+  categoryTitle: { color: Colors.text, fontSize: 17, fontWeight: '800' },
   backButton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.md },
   backText: { color: Colors.coralSoft, fontSize: 14, fontWeight: '700' },
   categoryHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  headingCount: { color: Colors.textMuted, fontSize: 16, fontWeight: '700', marginTop: -spacing.sm },
   hint: { width: '100%', maxWidth: 840, alignSelf: 'center', color: Colors.textMuted, lineHeight: 22, marginBottom: spacing.md },
   filterRow: { width: '100%', maxWidth: 840, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
   filterLabel: { color: Colors.textMuted, fontSize: 13, fontWeight: '600' },

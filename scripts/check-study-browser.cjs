@@ -15,6 +15,7 @@ async function main() {
     await page.getByText('Opening your local study…').waitFor({ state: 'hidden', timeout: 30000 });
   };
   const action = label => page.getByText(label, { exact: true }).click();
+  const highlightVerse = (color = 'Yellow') => page.getByRole('button', { name: `Highlight verse in ${color}`, exact: true }).click();
   const verseButton = (ref) => page.getByRole('button', { name: `Open actions for ${ref}`, exact: true });
   const chooseBook = async (filter, book) => {
     await page.getByRole('button', { name: filter }).click();
@@ -37,9 +38,12 @@ async function main() {
 
   await go('/bible?ref=John%203%3A16&jump=1');
   await verseButton('John 3:16').click();
+  await page.getByText('SELECTED VERSE', { exact: true }).waitFor();
+  await page.getByText('John 3:16 · KJV', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Highlight verse in Yellow', exact: true }).waitFor();
   await action('Add bookmark');
   await verseButton('John 3:16').click();
-  await action('Add highlight');
+  await highlightVerse();
   await verseButton('John 3:16').click();
   await action('Write a note');
   await page.getByRole('textbox', { name: 'Your note' }).fill('My John 3:16 reflection');
@@ -88,7 +92,7 @@ async function main() {
     if (chatRequests === 1) await route.abort('internetdisconnected');
     else await route.fulfill({ json: { reply: 'Test explanation: read the surrounding passage.' } });
   });
-  await action('Ask GospelAI · edit draft first');
+  await action('Ask GospelAI about this verse');
   const input = page.getByRole('textbox', { name: 'Write a message' });
   await input.waitFor();
   assert.equal(chatRequests, 0);
@@ -103,9 +107,9 @@ async function main() {
   await page.getByText('Test explanation: read the surrounding passage.', { exact: true }).waitFor();
   assert.equal(chatRequests, 2);
   console.log('PASS actual verse draft, editable, no auto-focus/send; connection failure and retry (stubbed AI)');
-  await page.getByRole('button', { name: 'GospelAI home', exact: true }).click();
+  await page.getByRole('button', { name: 'Today', exact: true }).first().click();
   await page.getByText('Continue reading', { exact: true }).waitFor();
-  console.log('PASS chat header returns Today without loop');
+  console.log('PASS chat returns to Today through bottom navigation');
   await go('/notes');
   await page.getByText('My John 3:16 reflection', { exact: true }).waitFor();
   await chooseBook('Notes book filter: All books', 'John');
@@ -162,8 +166,8 @@ async function main() {
   assert.equal(await page.getByText('Seven days in the Word', { exact: true }).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'Start plan', exact: true }).count(), 0);
   assert.equal(await page.getByText('Reset plan progress', { exact: true }).count(), 0);
-  await page.getByText('A week in the Word', { exact: true }).waitFor();
-  console.log('PASS reading position restart persistence and reading plan entry');
+  assert.equal(await page.getByText('A week in the Word', { exact: true }).count(), 0);
+  console.log('PASS reading position restart persistence and hidden Today reading-plan section');
 
   await go('/bible?ref=John%203%3A16&jump=2');
   const versionControl = page.getByRole('button', { name: 'Bible version: King James Version' });
@@ -181,9 +185,9 @@ async function main() {
   await page.getByText('Matthew 10:2 · KJV', { exact: true }).waitFor();
   await action('Add bookmark');
   await verseButton('Matthew 10:2').click();
-  await action('Add highlight');
+  await highlightVerse();
   await verseButton('Matthew 10:2').click();
-  await action('Authors insight · this verse');
+  await action('Author insights');
   await page.getByText('Matthew 10:2', { exact: true }).waitFor();
   await page.getByTestId('selected-scripture-text').waitFor();
   assert.ok(await page.getByTestId('selected-scripture-text').innerText().then(text => text.includes('James [the son] of Zebedee')));
@@ -193,12 +197,12 @@ async function main() {
   await action('Copy verse');
   await page.getByText('Verse copied.', { exact: true }).waitFor();
   await verseButton('Matthew 10:2').click();
-  await action('Ask GospelAI · edit draft first');
+  await action('Ask GospelAI about this verse');
   const matthewDraft = page.getByRole('textbox', { name: 'Write a message' });
   await matthewDraft.waitFor();
   assert.ok((await matthewDraft.inputValue()).includes('Matthew 10:2 (KJV)'));
   assert.ok((await matthewDraft.inputValue()).includes('James [the son] of Zebedee'));
-  await page.getByRole('button', { name: 'GospelAI home', exact: true }).click();
+  await page.getByRole('button', { name: 'Today', exact: true }).first().click();
   await page.getByText('Continue reading', { exact: true }).waitFor();
   await go('/bible?ref=Matthew%2010%3A2&jump=3');
   await verseButton('Matthew 10:2').click();

@@ -20,3 +20,9 @@ The user releases the app through GitHub to the App Store; builds must not depen
 **Why:** The user described this release workflow. A lockfile regenerated inside Replit can record internal registry addresses that are unreachable from external build workers.
 
 **How to apply:** Keep exact versions and integrity hashes portable across registries. Preserve each environment's security policy, and distinguish local CI-style install checks from a real external release build. Replit configuration does not automatically reach the native build service.
+
+Validate the lockfile with the build service's npm major, using `npm ci --include=dev --dry-run`.
+
+**Why:** A newer local npm accepted a lockfile that the cloud builder's npm 10 rejected for missing optional peer entries.
+
+**How to apply:** Test the released branch with npm 10 while the builder uses it; a plain `npm ci` passing on the user's machine is not enough.

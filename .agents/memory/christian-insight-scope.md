@@ -8,11 +8,11 @@ Call the Christian author books feature “Authors insight.”
 
 **How to apply:** Use Authors insight in visible navigation and headings; preserve internal identifiers and saved data.
 
-More Bible translations are planned later, not part of this work. Keep the connection between Bible reading and Christian insight independent of the translation.
+Extra Bible translations now ship (from the owner’s design export). Keep the connection between Bible reading and Christian insight independent of the translation.
 
 **Why:** The user asked to leave room for more translations in the future.
 
-**How to apply:** Match commentary using canonical Bible references rather than the wording or identity of a Bible translation. Do not add translations as part of the authors-library work.
+**How to apply:** Match commentary using canonical Bible references rather than the wording or identity of a Bible translation. Keep commentary links translation-independent.
 
 Keep Authors insight within the app-wide visual system. Follow the user's supplied layout: scripture and translation first, Author Insights / Compare / Ask AI controls next, then stacked author cards.
 
